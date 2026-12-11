@@ -3,7 +3,7 @@
  */
 import './ui/style.css';
 import './ui/menus.css';
-import { setLang } from './i18n';
+import { applySettings } from './ui/settings-apply';
 import { App } from './ui/app';
 import { loadAtlasFrames } from './ui/dom';
 import { loadSettings } from './platform/storage';
@@ -20,8 +20,7 @@ const progress = (p: number) => { if (splashBar) splashBar.style.width = Math.ro
 async function boot(): Promise<void> {
   progress(0.05);
   const settings = await loadSettings();
-  setLang(settings.lang);
-  audio.setVolumes(settings.music, settings.sfx, settings.voice);
+  applySettings(settings);
   const game = await createGame((p) => progress(0.1 + p * 0.85));
   progress(1);
   const unlock = () => { audio.unlock(); };

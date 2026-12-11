@@ -25,3 +25,18 @@ describe('Eingabepuffer', () => {
     expect(b.has('swap', 0)).toBe(false);
   });
 });
+
+describe('Tastenbelegung', () => {
+  it('neu belegen entfernt die Taste bei anderen Aktionen', async () => {
+    const { DEFAULT_KEYS, rebind, keyLabel } = await import('../../src/input/keys');
+    const k = structuredClone(DEFAULT_KEYS);
+    rebind(k, 'dash', 0, 'KeyQ');
+    expect(k.dash[0]).toBe('KeyQ');
+    expect(k.skill1).not.toContain('KeyQ');
+    rebind(k, 'skill1', 1, 'KeyZ');
+    expect(k.skill1).toContain('KeyZ');
+    expect(keyLabel('KeyW')).toBe('W');
+    expect(keyLabel('Space')).toBe('␣');
+    expect(keyLabel('Digit3')).toBe('3');
+  });
+});

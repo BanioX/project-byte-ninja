@@ -48,6 +48,10 @@ export interface WorldOpts {
   /** Neues Spiel+ Stufe */
   ng?: number;
   maxEnemies?: number;
+  /** Trefferstopp-Stärke 0..1 (Einstellung) */
+  hitstopScale?: number;
+  /** Zielhilfe 0..1 (Einstellung) */
+  assist?: number;
 }
 
 export class World {
@@ -67,6 +71,9 @@ export class World {
   readonly buffer = new InputBuffer();
   intent: Intent = emptyIntent();
   hitstop = 0;
+  /** Einstellungen: Trefferstopp-Stärke, Zielhilfe */
+  hitstopK = 1;
+  assistK = 1;
   /** Globale Zeitlupe (Finisher, Zeitschnitt) 0..1 */
   slow = 1;
   slowT = 0;
@@ -109,6 +116,7 @@ export class World {
     this.infection = opts.infection ?? 0;
     this.ng = opts.ng ?? 0;
     this.maxEnemies = opts.maxEnemies ?? 170;
+    this.hitstopK = opts.hitstopScale ?? 1; this.assistK = opts.assist ?? 1;
     this.copyRate = this.diff.copy * (1 + this.infection * 0.8) * (1 + this.ng * 0.25);
     for (let i = 0; i < MAX_ENEMIES; i++) { const e = new Enemy(); e.idx = i; this.enemies.push(e); }
     for (let i = 0; i < MAX_PROJ; i++) this.projs.push(new Proj());
@@ -135,7 +143,7 @@ export class World {
     this.zoomPunch = Math.max(0, this.zoomPunch - dt * 3);
     if (this.focusT > 0) this.focusT -= dt;
     if (intent.tactic) this.toggleTactic();
-    if (this.hitstop > 0) { this.hitstop -= dt; return; }
+    if (this.hitstop > 0) { if (this.hitstopK <= 0.01) this.hitstop = 0; else { this.hitstop -= dt / this.hitstopK; return; } }
     if (this.slowT > 0) { this.slowT -= dt; if (this.slowT <= 0) this.slow = 1; }
     let sdt = dt * this.slow;
     if (this.tactic) {
@@ -680,6 +688,8 @@ export function moveBy(w: World, dx: number, dy: number): void {
 /** Zielhilfe: nächster Gegner in Blickrichtung (großzügig) */
 export function aimAssist(w: World, range: number, cone: number): number {
   const p = w.player;
+  if (w.assistK <= 0) return -1;
+  cone *= 0.35 + 0.65 * w.assistK; range *= 0.75 + 0.25 * w.assistK;
   const base = (w.intent.point || w.intent.ax || w.intent.ay || w.intent.mx || w.intent.my) ? p.aim : p.face;
   let best = -1, bs = 1e9;
   w.near(p.x, p.y, range, (e) => {

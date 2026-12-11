@@ -18,11 +18,13 @@ export function titleScreen(app: App): void {
       h('div.menu',
         recent ? h('button.btn.big', { 'data-autofocus': true, onclick: () => app.open(recent) }, t('ui.continue'), h('small', `${t('ui.slot', { n: recent.slot + 1 })} · ${t('ui.act', { n: recent.act })} · ${t('ui.level', { n: recent.level })}`)) : null,
         h('button.btn.big', { 'data-autofocus': !recent, onclick: () => slotsScreen(app) }, recent ? t('ui.slots') : t('ui.newGame')),
-        h('button.btn.small', { onclick: () => creditsScreen(app, null, () => app.title()) }, t('cr.title')),
+        h('div.row', h('button.btn.small', { onclick: () => app.openSettings() }, t('ui.settings')), h('button.btn.small', { onclick: () => creditsScreen(app, null, () => app.title()) }, t('cr.title'))),
       ),
       h('p.foot', t('ui.footer')),
+      h('div.demo', t('ui.demo')),
     );
     app.show(el, {}, 'title');
+    attractIdle(app, el);
   });
 }
 
@@ -85,4 +87,24 @@ function diffPicker(app: App, slot: number): void {
     h('p.dim.center', t('ui.diffHint')),
   );
   app.show(el, { onBack: () => slotsScreen(app) });
+}
+
+/** Anziehungsmodus: nach 12 s ohne Eingabe spielt der Bot; die erste Eingabe danach beendet nur die Demo */
+const IDLE_MS = 12000;
+function attractIdle(app: App, el: HTMLElement): void {
+  let last = performance.now();
+  const input = (e: Event) => {
+    last = performance.now();
+    if (app.attracting) { app.stopAttract(); e.preventDefault(); e.stopImmediatePropagation(); }
+  };
+  const evs = ['keydown', 'pointerdown', 'wheel', 'touchstart'] as const;
+  for (const ev of evs) window.addEventListener(ev, input, { capture: true });
+  const timer = window.setInterval(() => {
+    if (!el.isConnected) { window.clearInterval(timer); for (const ev of evs) window.removeEventListener(ev, input, { capture: true }); app.stopAttract(); return; }
+    const pad = [...(navigator.getGamepads?.() ?? [])].some((g) => g && (g.buttons.some((b) => b.pressed) || g.axes.some((a) => Math.abs(a) > 0.5)));
+    if (pad) { last = performance.now(); if (app.attracting) app.stopAttract(); }
+    if (!app.attracting && performance.now() - last > IDLE_MS && !document.querySelector('.settings-screen, .radio') && document.visibilityState === 'visible') app.startAttract();
+    // nach 75 s neue Demo (andere Klingen, anderer Bezirk)
+    if (app.attracting && performance.now() - last > IDLE_MS + 75000) { last = performance.now() - IDLE_MS; app.stopAttract(); app.startAttract(); }
+  }, 500);
 }

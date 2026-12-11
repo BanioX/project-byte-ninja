@@ -22,6 +22,7 @@ export function topBar(app: App, title: string, back?: () => void, extra?: HTMLE
     h('h1', title),
     extra ?? null,
     currencies(app),
+    h('button.btn.small.gear', { 'aria-label': t('ui.settings'), title: t('ui.settings'), onclick: () => app.openSettings() }, '⚙'),
   );
 }
 export function missionName(m: MissionDef): string {

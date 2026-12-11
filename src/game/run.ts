@@ -10,7 +10,8 @@ import { MissionRules, rateMission, type RulesSpec } from '../core/objectives';
 import { emptyIntent, type Intent } from '../core/intent';
 import { Renderer, defaultRenderSettings, type RenderSettings } from '../render/renderer';
 import { Input } from '../input/input';
-import { touch, isTouchDevice } from '../input/touch';
+import { touch, isTouchDevice, type TouchLayout } from '../input/touch';
+import type { Device } from '../input/input';
 import { Hud } from '../ui/run/hud';
 import { audio } from '../audio/audio';
 import { haptic } from '../platform/storage';
@@ -43,6 +44,13 @@ export interface RunConfig {
   /** Tastenbelegung aus den Einstellungen */
   keys?: Record<string, string[]>;
   colorblind?: boolean;
+  /** Spielgefühl und Bedienung aus den Einstellungen */
+  hitstop?: number;
+  aimAssist?: number;
+  touch?: TouchLayout;
+  showFps?: boolean;
+  /** Tastenhinweise erzwingen */
+  prompts?: 'auto' | Device;
   /** Ende melden (gewonnen/verloren) */
   onEnd?: (r: RunResult) => void;
 }
@@ -79,7 +87,7 @@ export class RunScene extends Phaser.Scene {
     const cfg = this.cfg;
     const level = generateLevel(cfg.level);
     const diff = DIFFICULTIES.find((d) => d.id === cfg.difficulty) ?? DIFFICULTIES[1];
-    const opts: WorldOpts = { seed: cfg.seed, diff, katanas: cfg.katanas, gadgets: cfg.gadgets, stats: cfg.stats, mode: cfg.mode, infection: cfg.infection, ng: cfg.ng };
+    const opts: WorldOpts = { seed: cfg.seed, diff, katanas: cfg.katanas, gadgets: cfg.gadgets, stats: cfg.stats, mode: cfg.mode, infection: cfg.infection, ng: cfg.ng, hitstopScale: cfg.hitstop, assist: cfg.aimAssist };
     this.world = new World(level, opts);
     const spec: RulesSpec = cfg.rules ?? { type: cfg.loopWaves ? 'endless' : cfg.mode, size: cfg.waves?.length ?? 6, mix: [['homebot', 3], ['swarm', 3]], par: 240, waves: cfg.waves };
     this.rules = new MissionRules(this.world, spec);
@@ -98,7 +106,11 @@ export class RunScene extends Phaser.Scene {
     };
     const ui = document.getElementById('ui')!;
     this.hud = new Hud(ui);
+    this.hud.colorblind = !!cfg.colorblind;
+    if (cfg.keys) this.hud.keys = cfg.keys;
+    if (cfg.touch) touch.layout = { ...cfg.touch };
     if (isTouchDevice()) { touch.mount(ui); touch.show(true); }
+    if (cfg.showFps && !this.debugEl) this.toggleDebug();
     this.bot = cfg.bot ? new Bot(0.85, cfg.seed + 1) : null;
     this.director = this.rules.director;
     this.world.onKill = () => undefined;
@@ -197,7 +209,7 @@ export class RunScene extends Phaser.Scene {
     }
     inp.endFrame();
     this.rend.update(dt);
-    this.hud.device = inp.device;
+    this.hud.device = this.cfg.prompts && this.cfg.prompts !== 'auto' ? this.cfg.prompts : inp.device;
     this.hud.update(this.world, dt);
     // Einsatzziel
     const ov = this.rules.view();

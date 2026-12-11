@@ -22,6 +22,8 @@ import type { Sfx, SfxOpts } from '../audio/api';
 
 export interface RenderSettings {
   shake: number;
+  /** Farbschwäche-Hilfe: Warnflächen orange und gestreift */
+  colorblind?: boolean;
   bloom: boolean;
   /** Weniger Blitze (Barrierefreiheit) */
   calm: boolean;
@@ -33,7 +35,7 @@ export interface RenderSettings {
 }
 export const defaultRenderSettings = (): RenderSettings => ({ shake: 1, bloom: true, calm: false, chroma: true, dmgNumbers: true, rain: true, lights: true });
 /** Aus den gespeicherten Einstellungen */
-export const renderSettingsFrom = (s: { shake: number; bloom: boolean; calm: boolean; chroma: boolean; dmgNumbers: boolean; rain: boolean; lights: boolean }): RenderSettings => ({ shake: s.shake, bloom: s.bloom, calm: s.calm, chroma: s.chroma, dmgNumbers: s.dmgNumbers, rain: s.rain, lights: s.lights });
+export const renderSettingsFrom = (s: { shake: number; bloom: boolean; calm: boolean; chroma: boolean; dmgNumbers: boolean; rain: boolean; lights: boolean; colorblind?: boolean }): RenderSettings => ({ shake: s.shake, bloom: s.bloom, calm: s.calm, chroma: s.chroma, dmgNumbers: s.dmgNumbers, rain: s.rain, lights: s.lights, colorblind: s.colorblind });
 
 const DEPTH_GROUND = -1e7, DEPTH_DECAL = -4e5, DEPTH_LIGHT = -3e5, DEPTH_RAIN = 4e6, DEPTH_TEXT = 5e6;
 
@@ -957,6 +959,22 @@ export class Renderer {
     }
   }
 
+  /** Farbschwäche-Hilfe: diagonale Streifen in einer Warnfläche */
+  private hatch(g: Phaser.GameObjects.Graphics, sx: number, sy: number, a: { r: number; a: number; b: number; shape: number }, c: number): void {
+    g.lineStyle(1, c, 0.55);
+    if (a.shape === 1) {
+      const ang = a.a + this.rot, ca = Math.cos(ang), sa = Math.sin(ang), nx = -sa * a.r, ny = ca * a.r;
+      for (let d = 6; d < a.b; d += 12) g.lineBetween(sx + ca * d + nx, sy + sa * d + ny, sx + ca * (d + 8) - nx, sy + sa * (d + 8) - ny);
+    } else {
+      const dx = Math.SQRT1_2, dy = Math.SQRT1_2;
+      for (let d = -a.r + 5; d < a.r; d += 9) {
+        const half = Math.sqrt(a.r * a.r - d * d), cx = sx - dy * d, cy = sy + dx * d;
+        g.lineBetween(cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half);
+      }
+    }
+    g.lineStyle(2, c, 0.9);
+  }
+
   private drawAreas(g: Phaser.GameObjects.Graphics, gf: Phaser.GameObjects.Graphics, dt: number): void {
     const w = this.w, v = this.view;
     for (const a of w.areas) {
@@ -968,8 +986,10 @@ export class Renderer {
       switch (a.kind) {
         case 'telegraph': {
           // Warnung: Umriss + füllende Fläche
-          const c = a.team === 0 ? 0xff3355 : col;
-          g.lineStyle(1.5, c, 0.9);
+          const cb = !!this.settings.colorblind;
+          const c = a.team === 0 ? (cb ? 0xffa000 : 0xff3355) : col;
+          g.lineStyle(cb ? 2 : 1.5, c, 0.9);
+          if (cb) this.hatch(g, sx, sy, a, c);
           if (a.shape === 1) {
             const ang = a.a + this.rot, len = a.b;
             const x2 = sx + Math.cos(ang) * len, y2 = sy + Math.sin(ang) * len, nx = -Math.sin(ang) * a.r, ny = Math.cos(ang) * a.r;

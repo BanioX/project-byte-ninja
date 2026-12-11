@@ -7,6 +7,7 @@ import type { World } from '../../core/world';
 import { RANKS } from '../../core/damage';
 import { BLADE_COLORS, RARITY_COLORS, RARITY_SHAPES, hex } from '../../art/palette';
 import { KATANAS } from '../../data/katanas';
+import { DEFAULT_KEYS, keyLabel } from '../../input/keys';
 import { t } from '../../i18n';
 import type { Device } from '../../input/input';
 
@@ -26,6 +27,8 @@ export class Hud {
   private lagHp = 1;
   private bannerT = 0;
   colorblind = false;
+  /** Tastenbelegung für die Hinweise */
+  keys: Record<string, string[]> = DEFAULT_KEYS;
   device: Device = 'kb';
   constructor(parent: HTMLElement) {
     const r = this.root = el('hud', parent);
@@ -144,7 +147,8 @@ export class Hud {
   keyName(a: string): string {
     if (this.device === 'pad') return ({ skill1: 'LB', skill2: 'RB', ult: 'L3', gadget1: 'LT', gadget2: 'RT', swap: 'R3', dash: 'A', attack: 'X', launcher: 'Y', slam: 'B', tactic: '▲', interact: '▼' } as Record<string, string>)[a] ?? a;
     if (this.device === 'touch') return '';
-    return ({ skill1: 'Q', skill2: 'E', ult: 'R', gadget1: 'F', gadget2: 'G', swap: 'Tab', dash: '␣', attack: 'LMB', launcher: 'C', slam: 'X', tactic: '⇧', interact: 'V' } as Record<string, string>)[a] ?? a;
+    const c = this.keys[a]?.[0] ?? '';
+    return c.startsWith('Mouse') ? t('key.' + c) : keyLabel(c);
   }
   destroy(): void { this.root.remove(); }
 }

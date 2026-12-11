@@ -70,3 +70,17 @@ Alle offenen Punkte der Vorgabe wurden hier entschieden, mit Begründung. Neuest
 | B9 | **Endlos-Netz nutzt die Gegnermischung des erreichten Akts** (Akt + 1 in der Wellenstärke), Wellen wiederholen sich und wachsen jede Minute um 15 %. Bestenliste nach Welle und Ausschaltungen. | Immer neu, wächst mit dem Fortschritt der Kampagne. |
 | B10 | **Abspann aus Code** mit Porträts, gewähltem Ende und Credits, auch vom Titel aus erreichbar. Er nennt ehrlich, wie das Spiel entstand („Entwickelt mit Claude Code“, Grafik und Klang aus Code). | Transparenz; keine fremden Namen. |
 | B11 | **Ein Bildschirmwechsel schließt einen offenen Funkspruch.** | Kein Funkspruch bleibt über einem anderen Bildschirm hängen. |
+
+## Einstellungen, Sprachen, Barrierefreiheit (Meilenstein 9)
+
+| # | Entscheidung | Warum |
+|---|---|---|
+| E1 | **Einstellungen sind eine Ebene über dem aktuellen Bildschirm**, erreichbar vom Titel, über das Zahnrad in jeder Kopfleiste und aus dem Pausemenü. Jede Änderung wirkt sofort (auch mitten im Einsatz) und wird gespeichert. | Kein Neustart, kein „Übernehmen“-Knopf; Spieler sehen die Wirkung direkt. |
+| E2 | **Tastatur und Maus frei belegbar** (2 Tasten je Aktion). Eine neu vergebene Taste wird bei anderen Aktionen entfernt. Esc bricht die Eingabe ab. | Keine doppelt belegten Tasten, kein Aussperren. |
+| E3 | **Gamepad nutzt eine feste Standard-Belegung** (angezeigt in den Einstellungen). | Standard-Layout ist über alle Pads gleich; eine eigene Pad-Belegung wäre viel Aufwand für wenig Nutzen. Kann später ergänzt werden. |
+| E4 | **Textgröße über CSS-`zoom`** auf den Inhalten der Menüs und Funksprüche (85–140 %). | Skaliert alles gleichmäßig samt Abständen, ohne jede Schriftgröße einzeln anzufassen. |
+| E5 | **Farbschwäche-Hilfe**: Warnflächen orange statt rot und gestreift, Seltenheiten mit eigener Farbreihe und Symbolen. **Ruhiger Bildschirm**: weniger Blitze, Wackeln und Farbsäume. | Gefahren erkennt man an Muster und Form, nicht nur an der Farbe. |
+| E6 | **Zielhilfe und Trefferstopp sind regelbar** (0–100 %), ebenso Wackeln. 0 % Zielhilfe heißt: Schläge gehen genau dorthin, wohin Byte schaut. | Geschmack und Verträglichkeit sind verschieden. |
+| E7 | **Sprache „Automatisch“ folgt der Browsersprache** (Deutsch bei `de*`, sonst Englisch). Ein Sprachwechsel zeichnet den Bildschirm darunter neu. | Sinnvoller Start ohne Frage. |
+| E8 | **Anziehungsmodus**: Nach 12 s ohne Eingabe auf dem Titel spielt der Bot einen zufälligen Bezirk mit zufälligen Klingen im Hintergrund (Geräusche leiser, Anzeige aus). Die erste Eingabe beendet nur die Demo, alle 75 s wechselt sie. | Zeigt das Spiel ohne Video-Datei; dieselbe Technik nimmt den Trailer auf. |
+| E9 | **Abspann vom Titel erreichbar**, Schwierigkeit für den geladenen Spielstand jederzeit änderbar. | Wie in der Vorgabe; niemand bleibt an einer zu schweren Stelle hängen. |
