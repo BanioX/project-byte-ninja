@@ -6,6 +6,7 @@ import Phaser from 'phaser';
 import { World, DIFFICULTIES, type WorldOpts } from '../core/world';
 import { generateLevel, type GenOpts } from '../core/levelgen';
 import { WaveDirector, type WaveSpec } from '../core/waves';
+import { MissionRules, rateMission, type RulesSpec } from '../core/objectives';
 import { emptyIntent, type Intent } from '../core/intent';
 import { Renderer, defaultRenderSettings, type RenderSettings } from '../render/renderer';
 import { Input } from '../input/input';
@@ -29,6 +30,8 @@ export interface RunConfig {
   katanas: KatanaRun[];
   gadgets: GadgetRun[];
   stats?: PlayerStats;
+  /** Einsatz-Regeln; ohne Angabe: Wellen aus `waves` */
+  rules?: RulesSpec;
   waves?: WaveSpec[];
   loopWaves?: boolean;
   infection?: number;
@@ -40,7 +43,7 @@ export interface RunConfig {
   /** Ende melden (gewonnen/verloren) */
   onEnd?: (r: RunResult) => void;
 }
-export interface RunResult { win: boolean; time: number; kills: number; maxCombo: number; style: number; perfects: number; finishers: number; dmgTaken: number; alarms: number; detected: boolean; }
+export interface RunResult { win: boolean; why: string; time: number; kills: number; maxCombo: number; style: number; perfects: number; finishers: number; takedowns: number; dmgTaken: number; alarms: number; detected: boolean; copies: number; copiesStopped: number; swaps: number; gadgets: number; rank: string; score: number; wave: number; }
 
 export class RunScene extends Phaser.Scene {
   world!: World;
@@ -49,6 +52,7 @@ export class RunScene extends Phaser.Scene {
   hud!: Hud;
   cfg!: RunConfig;
   director: WaveDirector | null = null;
+  rules!: MissionRules;
   bot: Bot | null = null;
   private acc = 0;
   private intent: Intent = emptyIntent();
@@ -70,6 +74,9 @@ export class RunScene extends Phaser.Scene {
     const diff = DIFFICULTIES.find((d) => d.id === cfg.difficulty) ?? DIFFICULTIES[1];
     const opts: WorldOpts = { seed: cfg.seed, diff, katanas: cfg.katanas, gadgets: cfg.gadgets, stats: cfg.stats, mode: cfg.mode, infection: cfg.infection, ng: cfg.ng };
     this.world = new World(level, opts);
+    const spec: RulesSpec = cfg.rules ?? { type: cfg.loopWaves ? 'endless' : cfg.mode, size: cfg.waves?.length ?? 6, mix: [['homebot', 3], ['swarm', 3]], par: 240, waves: cfg.waves };
+    this.rules = new MissionRules(this.world, spec);
+    this.rules.setup();
     this.rend = new Renderer(this, this.world, cfg.render ?? defaultRenderSettings());
     this.rend.onSfx = (s, o) => audio.sfx(s, o);
     this.rend.onText = (k, v) => this.onText(k, v);
@@ -85,7 +92,7 @@ export class RunScene extends Phaser.Scene {
     this.hud = new Hud(ui);
     if (isTouchDevice()) { touch.mount(ui); touch.show(true); }
     this.bot = cfg.bot ? new Bot(0.85, cfg.seed + 1) : null;
-    this.director = cfg.waves ? new WaveDirector(cfg.waves, !!cfg.loopWaves) : null;
+    this.director = this.rules.director;
     this.world.onKill = () => undefined;
     this.layout();
     this.scale.on('resize', this.layout, this);
@@ -125,18 +132,21 @@ export class RunScene extends Phaser.Scene {
   private tick(intent: Intent): void {
     if (this.bot) intent = this.bot.think(this.world, STEP);
     this.world.step(STEP, intent);
-    this.director?.update(this.world, STEP * this.world.slow);
+    this.rules.update(STEP * this.world.slow);
     if (!this.ended) this.checkEnd();
   }
 
   private checkEnd(): void {
     const w = this.world, p = w.player;
-    const lose = p.state === 'dead' && p.st > 1.6;
-    const win = this.director?.done && w.alive === 0;
+    const ru = this.rules;
+    const lose = ru.lose && (p.state !== 'dead' || p.st > 1.6);
+    const win = ru.win;
     if (!lose && !win) return;
     this.ended = true;
-    const r: RunResult = { win: !!win, time: w.time, kills: w.kills, maxCombo: p.maxCombo, style: p.styleTotal, perfects: p.perfects, finishers: p.finishers, dmgTaken: p.dmgTaken, alarms: w.alarms, detected: w.detected };
-    if (win) { this.hud.showBanner(t('run.clear'), '', 2400); audio.sfx('victory'); } else { this.hud.showBanner(t('run.down'), '', 2400); audio.sfx('fail'); }
+    const rate = rateMission({ type: ru.spec.type, time: ru.timer, par: ru.spec.par, dmgTaken: p.dmgTaken, maxHp: p.maxHp, style: p.styleTotal, maxCombo: p.maxCombo, alarms: w.alarms, detected: w.detected, takedowns: p.takedowns, kills: w.kills });
+    const r: RunResult = { win: !!win, why: ru.loseWhy, time: ru.timer, kills: w.kills, maxCombo: p.maxCombo, style: p.styleTotal, perfects: p.perfects, finishers: p.finishers, takedowns: p.takedowns, dmgTaken: p.dmgTaken, alarms: w.alarms, detected: w.detected, copies: w.copiesMade, copiesStopped: w.copiesStopped, swaps: p.swaps, gadgets: p.gadgetUses, rank: win ? rate.rank : 'D', score: win ? rate.score : 0, wave: ru.done };
+    if (win) { this.hud.showBanner(t('run.clear'), t('run.rank', { r: r.rank }), 2400); audio.sfx('victory'); w.player.state = 'victory'; }
+    else { this.hud.showBanner(t('run.down'), ru.loseWhy ? t(ru.loseWhy) : '', 2400); audio.sfx('fail'); }
     this.time.delayedCall(2200, () => this.cfg.onEnd?.(r));
   }
 
@@ -162,12 +172,20 @@ export class RunScene extends Phaser.Scene {
     this.rend.update(dt);
     this.hud.device = inp.device;
     this.hud.update(this.world, dt);
+    // Einsatzziel
+    const ov = this.rules.view();
+    let objText = ov.key ? t(ov.key, ov.vars) : '';
+    if (ov.timer >= 0) objText += `  ${Math.floor(ov.timer / 60)}:${String(Math.floor(ov.timer % 60)).padStart(2, '0')}`;
+    if (ov.bar >= 0) objText += `  ${Math.round(ov.bar * 100)}%`;
+    this.hud.setObjective(objText);
+    this.rend.target = this.rules.target();
     touch.setUltReady(this.world.player.ult >= 100);
     // Musik folgt dem Kampf
     const w = this.world;
     audio.setIntensity(Math.min(1, w.alive / 40 + (w.player.combo > 10 ? 0.2 : 0)));
     audio.setRank(w.player.rank);
     audio.setOverclock(w.player.overclock > 0);
+    if (w.mode === 'stealth') audio.setAlarm(w.alarm > 0 ? 2 : w.enemies.some((e) => e.alive && e.detect > 0.15) ? 1 : 0);
     if (this.debugEl) this.debugEl.textContent = `FPS ${this.fps.toFixed(0)}  Gegner ${w.alive}  Partikel ${this.rend.parts.alive}  Geschosse ${w.projs.filter((q) => q.alive).length}  Zeit ${w.time.toFixed(1)}  Welle ${(this.director?.wave ?? 0) + 1}`;
   }
   toggleDebug(): void {

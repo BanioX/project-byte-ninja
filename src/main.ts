@@ -35,6 +35,13 @@ async function boot(): Promise<void> {
       katanas: [KATANAS[Number(params.get('k1') ?? 0)], KATANAS[Number(params.get('k2') ?? 2)]].map((def) => ({ def, evo: Number(params.get('evo') ?? 0), cd: [0, 0] as [number, number], use: 0 })),
       gadgets: ['emp', 'decoy'].map((id) => ({ def: gadgetById(id), level: 1, charges: gadgetById(id).charges[0], cd: gadgetById(id).cd[0] })),
       waves: ARENA_WAVES, loopWaves: params.has('endless'), bot: params.has('bot'),
+      // Test-Einsätze: ?type=stealth&goal=cut, ?type=defense, ?type=race, ?type=chase
+      ...(params.get('type') ? {
+        mode: params.get('type') as RunConfig['mode'],
+        level: { seed: Number(params.get('seed') ?? 7), theme: (params.get('theme') as RunConfig['level']['theme']) ?? (params.get('type') === 'stealth' ? 'corp' : 'market'), layout: params.get('type') === 'stealth' ? 'stealth' as const : 'arena' as const },
+        rules: { type: params.get('type') as RunConfig['mode'], goal: (params.get('goal') ?? 'steal') as 'steal', size: Number(params.get('size') ?? (params.get('type') === 'defense' || params.get('type') === 'chase' ? 90 : 3)), mix: (params.get('type') === 'stealth' ? [['guard', 4], ['patrol', 2], ['hacker', 1]] : [['guard', 3], ['patrol', 2], ['homebot', 2], ['swarm', 2]]) as [string, number][], par: 180 },
+        music: params.get('type') === 'stealth' ? 'stealth' as const : 'action' as const,
+      } : {}),
       onEnd: () => game.scene.start('run', cfg),
     };
     document.getElementById('title')?.remove();

@@ -113,11 +113,19 @@ export class Renderer {
       if (glow) img.setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.85);
       this.props.push({ img, x: p.x, y: p.y, rot: p.rot, model: p.model, tall: sz[2] > 30, h: sz[2], glow });
     }
-    this.gGround = scene.add.graphics().setDepth(DEPTH_DECAL);
+    // Einsatzziele (Datenkern, Terminals, Schaltkästen)
+    world.level.markers.forEach((m, i) => {
+      const model = m.kind === 'core' ? 'core' : m.kind === 'terminal' ? 'terminal' : m.kind === 'panel' ? 'node' : '';
+      if (!model) return;
+      const img = scene.add.image(0, 0, ATLAS, stackFrame(model, 0)).setVisible(false);
+      this.marks.push({ img, i, model });
+    });
+    this.arrow = scene.add.image(0, 0, ATLAS, 'fx/arrow').setDepth(DEPTH_TEXT - 1).setTint(P.yellow).setScale(1.6).setVisible(false);
+    this.gGround = scene.add.graphics().setDepth(DEPTH_LIGHT + 2);
     for (let i = 0; i < world.enemies.length; i++) {
       this.eShadow.push(scene.add.image(0, 0, ATLAS, 'fx/shadow').setVisible(false).setDepth(DEPTH_DECAL + 1).setAlpha(0.8));
       this.eGlow.push(scene.add.image(0, 0, ATLAS, 'fx/glow').setVisible(false).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH_DECAL + 2));
-      this.eCone.push(scene.add.image(0, 0, ATLAS, 'fx/cone').setOrigin(0, 0.5).setVisible(false).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH_DECAL + 3));
+      this.eCone.push(scene.add.image(0, 0, ATLAS, 'fx/cone').setOrigin(0, 0.5).setVisible(false).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH_LIGHT + 3));
       this.eImg.push(scene.add.image(0, 0, ATLAS, 'fx/px').setVisible(false));
       this.eOver.push(scene.add.image(0, 0, ATLAS, 'fx/px').setVisible(false).setBlendMode(Phaser.BlendModes.ADD));
     }
@@ -181,6 +189,77 @@ export class Renderer {
   /** Farbsaum-Stoß (0..1) */
   aberrate(v: number): void { if (!this.settings.calm) this.chromaT = Math.max(this.chromaT, v); }
   private fog: Phaser.GameObjects.Image[] = [];
+  private marks: { img: Phaser.GameObjects.Image; i: number; model: string }[] = [];
+  private arrow!: Phaser.GameObjects.Image;
+  /** Wohin Byte muss (Einsatzziel); null = kein Pfeil */
+  target: { x: number; y: number } | null = null;
+
+  /** Taktikmodus: geplante Aktionen als Pfad mit nummerierten Punkten */
+  private drawPlan(): void {
+    const w = this.w, p = w.player, v = this.view, g = this.gFx;
+    if (!w.tactic && p.planIdx < 0) return;
+    let lx = v.vx(p.x, p.y), ly = v.vy(p.x, p.y);
+    p.plan.forEach((a, i) => {
+      if (i < p.planIdx) return;
+      const t = a.id >= 0 ? w.enemies[a.id] : null;
+      const wx = t && t.alive ? t.x : a.x, wy = t && t.alive ? t.y : a.y;
+      const x = v.vx(wx, wy), y = v.vy(wx, wy);
+      const col = a.kind === 'strike' ? P.yellow : a.kind === 'dash' ? P.cyan : P.green;
+      // gestrichelte Linie
+      const d = Math.hypot(x - lx, y - ly), n = Math.max(1, Math.floor(d / 6));
+      g.lineStyle(1.5, col, 0.85);
+      for (let k = 0; k < n; k += 2) { const a0 = k / n, a1 = Math.min(1, (k + 1) / n); g.lineBetween(lx + (x - lx) * a0, ly + (y - ly) * a0, lx + (x - lx) * a1, ly + (y - ly) * a1); }
+      const r = 7 + Math.sin(this.t * 6 + i) * 1;
+      g.lineStyle(2, col, 1).strokeCircle(x, y, r);
+      for (let k = 0; k <= i; k++) g.fillStyle(col, 1).fillCircle(x - (i * 3) / 2 + k * 3, y - r - 4, 1.2);
+      if (a.kind === 'strike') { g.lineBetween(x - 4, y - 4, x + 4, y + 4); g.lineBetween(x - 4, y + 4, x + 4, y - 4); }
+      lx = x; ly = y;
+    });
+    if (w.tactic) {
+      const i = w.intent, tx = i.point ? i.px : p.x + Math.cos(p.aim) * 60, ty = i.point ? i.py : p.y + Math.sin(p.aim) * 60;
+      const x = v.vx(tx, ty), y = v.vy(tx, ty), s = 6 + Math.sin(this.t * 8) * 1.5;
+      g.lineStyle(1, 0xffffff, 0.8);
+      g.lineBetween(x - s, y, x - 2, y); g.lineBetween(x + 2, y, x + s, y); g.lineBetween(x, y - s, x, y - 2); g.lineBetween(x, y + 2, x, y + s);
+    }
+  }
+
+  /** Ziele, Ausgang und Zielpfeil */
+  private drawMarkers(hw: number, hh: number): void {
+    const v = this.view, w = this.w, L = w.level, g = this.gGround, p = w.player;
+    for (const mk of this.marks) {
+      const m = L.markers[mk.i];
+      if (!m || m.data === 'taken') { mk.img.setVisible(false); continue; }
+      const sx = v.vx(m.x, m.y), sy = v.vy(m.x, m.y);
+      if (Math.abs(sx) > hw + 40 || Math.abs(sy) > hh + 60) { mk.img.setVisible(false); continue; }
+      const done = m.data === 'hacked';
+      mk.img.setVisible(true).setFrame(stackFrame(mk.model, (mk.model === 'core' ? this.t * 1.5 : 0) + this.rot)).setPosition(sx, sy - (mk.model === 'core' ? 3 + Math.sin(this.t * 3) * 2 : 0)).setDepth(sy).setTint(done ? 0x556070 : 0xffffff);
+      if (!done) {
+        const near = Math.hypot(m.x - p.x, m.y - p.y) < 34;
+        const col = mk.model === 'core' ? P.yellow : P.cyan;
+        g.lineStyle(1, col, near ? 0.9 : 0.45).strokeEllipse(sx, sy, 22 + Math.sin(this.t * 5) * 3, 11 + Math.sin(this.t * 5) * 1.5);
+        this.addLight(m.x, m.y, 34, col, 0.05);
+      }
+    }
+    for (const m of L.markers) {
+      if (m.kind !== 'exit') continue;
+      const sx = v.vx(m.x, m.y), sy = v.vy(m.x, m.y);
+      const k = (this.t * 0.8) % 1;
+      g.lineStyle(2, P.green, 0.7).strokeEllipse(sx, sy, 30, 15);
+      g.lineStyle(1, P.green, 0.6 * (1 - k)).strokeEllipse(sx, sy, 30 + k * 20, 15 + k * 10);
+    }
+    // Zielpfeil: am Rand, wenn das Ziel außerhalb liegt; sonst hüpfend über dem Ziel
+    const t = this.target;
+    if (!t || p.state === 'dead') { this.arrow.setVisible(false); return; }
+    const tx = v.vx(t.x, t.y), ty = v.vy(t.x, t.y);
+    const mx = this.halfW - 24, my = this.halfH - 30;
+    if (Math.abs(tx) < mx && Math.abs(ty) < my) {
+      this.arrow.setVisible(true).setPosition(tx, ty - 34 - Math.abs(Math.sin(this.t * 4)) * 6).setRotation(Math.PI / 2).setAlpha(0.9);
+    } else {
+      const a = Math.atan2(ty, tx);
+      const k = Math.min(mx / Math.max(1e-3, Math.abs(Math.cos(a))), my / Math.max(1e-3, Math.abs(Math.sin(a))));
+      this.arrow.setVisible(true).setPosition(Math.cos(a) * k, Math.sin(a) * k).setRotation(a).setAlpha(0.6 + Math.sin(this.t * 6) * 0.3);
+    }
+  }
 
   private buildGround(): void {
     const lv = this.w.level;
@@ -502,8 +581,10 @@ export class Renderer {
     }
     // ---- Gegner
     const g = this.gGround; g.clear();
+    this.drawMarkers(hw, hh);
     const gf = this.gFx; gf.clear();
     const gt = this.gTop; gt.clear();
+    this.drawPlan();
     const stealthView = w.mode === 'stealth' || w.level.indoor || w.scanT > 0;
     for (let i = 0; i < w.enemies.length; i++) {
       const e = w.enemies[i];
@@ -625,7 +706,13 @@ export class Renderer {
       const col = e.alert >= 2 ? 0xff3355 : e.alert >= 1 ? 0xff9a3a : 0xffe08a;
       const range = d.vision.range * (w.level.isDark(e.x, e.y) ? 0.5 : 1);
       const half = (d.vision.fov * Math.PI) / 360;
-      cone.setVisible(true).setPosition(sx, sy).setRotation(ang).setScale(range / 127, Math.tan(half) / Math.tan(0.5) * (range / 127)).setTint(col).setAlpha(0.35 + e.detect * 0.5);
+      cone.setVisible(true).setPosition(sx, sy).setRotation(ang).setScale(range / 127, Math.tan(half) / Math.tan(0.5) * (range / 127)).setTint(col).setAlpha(Math.min(1, 0.8 + e.detect * 0.4));
+      // Kegelränder für bessere Lesbarkeit
+      const ge = this.gGround, rr = range * 0.92;
+      ge.lineStyle(1, col, 0.35 + e.detect * 0.5);
+      ge.lineBetween(sx, sy, sx + Math.cos(ang - half) * rr, sy + Math.sin(ang - half) * rr);
+      ge.lineBetween(sx, sy, sx + Math.cos(ang + half) * rr, sy + Math.sin(ang + half) * rr);
+      if (e.detect > 0.02) { const gq = this.gTop; gq.lineStyle(2, col, 0.95); gq.beginPath(); gq.arc(sx, sy - z - 26, 5, -Math.PI / 2, -Math.PI / 2 + e.detect * Math.PI * 2); gq.strokePath(); }
     } else if (cone.visible) cone.setVisible(false);
     const g = this.gFx, gt = this.gTop;
     const top = sy - z - (d.humanoid ? 34 : Math.max(10, r * 1.6));
@@ -1001,6 +1088,8 @@ export class Renderer {
     if (this.lightTex) this.sc.textures.remove('lightmap');
     if (this.glowTex) this.sc.textures.remove('glowmap');
     for (const f of this.fog) f.destroy();
+    for (const m of this.marks) m.img.destroy();
+    this.arrow?.destroy();
   }
 }
 

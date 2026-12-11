@@ -13,4 +13,10 @@ export const de: Record<string, string> = {
   's.reboot.short': 'Neustart', 's.singularity.short': 'Singula­rität',
   'g.grapple.short': 'Haken', 'g.emp.short': 'EMP', 'g.decoy.short': 'Köder', 'g.hackdrone.short': 'Hackdrohne', 'g.mines.short': 'Minen', 'g.phase.short': 'Phase',
   'g.jammer.short': 'Störer', 'g.shield.short': 'Schild', 'g.scanner.short': 'Scanner', 'g.spike.short': 'Datenspitze', 'g.smoke.short': 'Rauch', 'g.injector.short': 'Injektor',
+  'run.rank': 'Wertung {r}',
+  'obj.waves': 'Welle {n} von {m} überstehen', 'obj.endless': 'Endlos-Netz – Welle {n}', 'obj.defense': 'Datenkern halten',
+  'obj.chase': 'Kurier stoppen', 'obj.race': 'Kontrollpunkte {n}/{m}', 'obj.boss': 'Wächter abschalten', 'obj.training': 'Freies Training',
+  'obj.steal': 'Datenkern stehlen', 'obj.cut': 'Terminals kappen {n}/{m}', 'obj.sabotage': 'Schaltkästen sabotieren {n}/{m}', 'obj.rescue': 'Geiseln befreien {n}/{m}',
+  'obj.exit': 'Zum Ausgang',
+  'obj.lose.dead': 'Byte ist gefallen', 'obj.lose.core': 'Der Kern wurde kopiert', 'obj.lose.escaped': 'Der Kurier ist entkommen', 'obj.lose.time': 'Zeit abgelaufen', 'obj.lose.hostage': 'Eine Geisel ist verloren',
 };

@@ -259,7 +259,9 @@ function genStealth(o: GenOpts, rng: Rng): Level {
     lv.fillM(r.x + 1, r.y + 1, r.x + r.w - 2, r.y + r.h - 2, mats[i % mats.length]);
   });
   // Türen zwischen benachbarten Räumen
+  const adj: number[][] = rooms.map(() => []);
   const connect = (a: R, b: R): void => {
+    const ia = rooms.indexOf(a), ib = rooms.indexOf(b);
     // gemeinsame Kante finden
     if (a.x + a.w === b.x || b.x + b.w === a.x) {
       const x = a.x + a.w === b.x ? b.x : a.x;
@@ -268,6 +270,8 @@ function genStealth(o: GenOpts, rng: Rng): Level {
       const y = rng.int(y0, y1);
       lv.setT(x - 1, y, T_FREE); lv.setT(x, y, rng.chance(0.4) ? T_DOOR : T_FREE); lv.setM(x - 1, y, M.grate); lv.setM(x, y, M.grate);
       lv.markers.push({ kind: 'doorway', x: x * TILE, y: (y + 0.5) * TILE });
+      if (lv.t(x, y) === T_DOOR) lv.markers.push({ kind: 'door', x: x * TILE, y: (y + 0.5) * TILE });
+      adj[ia].push(ib); adj[ib].push(ia);
     } else if (a.y + a.h === b.y || b.y + b.h === a.y) {
       const y = a.y + a.h === b.y ? b.y : a.y;
       const x0 = Math.max(a.x, b.x) + 2, x1 = Math.min(a.x + a.w, b.x + b.w) - 3;
@@ -275,6 +279,8 @@ function genStealth(o: GenOpts, rng: Rng): Level {
       const x = rng.int(x0, x1);
       lv.setT(x, y - 1, T_FREE); lv.setT(x, y, rng.chance(0.4) ? T_DOOR : T_FREE); lv.setM(x, y - 1, M.grate); lv.setM(x, y, M.grate);
       lv.markers.push({ kind: 'doorway', x: (x + 0.5) * TILE, y: y * TILE });
+      if (lv.t(x, y) === T_DOOR) lv.markers.push({ kind: 'door', x: (x + 0.5) * TILE, y: y * TILE });
+      adj[ia].push(ib); adj[ib].push(ia);
     }
   };
   for (let i = 0; i < rooms.length; i++) for (let j = i + 1; j < rooms.length; j++) {
@@ -295,10 +301,51 @@ function genStealth(o: GenOpts, rng: Rng): Level {
     lv.markers.push({ kind: 'room', x: (r.x + r.w / 2) * TILE, y: (r.y + r.h / 2) * TILE, id: i, data: `${r.x},${r.y},${r.w},${r.h}` });
     lv.markers.push({ kind: 'light', x: (r.x + 2) * TILE, y: (r.y + 2) * TILE, id: i });
   });
+  // Erreichbarkeit sichern: nicht verbundene Räume an einen Nachbarn hängen
+  const reach = (): number[] => { const d = rooms.map(() => -1); d[0] = 0; const q = [0]; while (q.length) { const c = q.shift()!; for (const n of adj[c]) if (d[n] < 0) { d[n] = d[c] + 1; q.push(n); } } return d; };
+  let dist = reach();
+  for (let guard = 0; guard < 20 && dist.some((v) => v < 0); guard++) {
+    for (let i = 0; i < rooms.length; i++) if (dist[i] < 0) for (let j = 0; j < rooms.length; j++) if (dist[j] >= 0) {
+      const a = rooms[i], b = rooms[j];
+      const touch = ((a.x + a.w === b.x || b.x + b.w === a.x) && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 4) || ((a.y + a.h === b.y || b.y + b.h === a.y) && Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 4);
+      if (touch) { connect(a, b); break; }
+    }
+    dist = reach();
+  }
   wallProps(lv);
-  // Start im ersten Raum, Ziel im entferntesten
+  // Start im ersten Raum; Ziele nach Abstand (Räume) sortiert
   const first = rooms[0];
   lv.sx = (first.x + 3) * TILE; lv.sy = (first.y + 3) * TILE;
+  lv.markers.push({ kind: 'exit', x: (first.x + 2.5) * TILE, y: (first.y + 2.5) * TILE });
+  const order = rooms.map((_, i) => i).filter((i) => dist[i] > 0).sort((a, b) => dist[b] - dist[a]);
+  const centre = (r: R): [number, number] => [(r.x + r.w / 2) * TILE, (r.y + r.h / 2) * TILE];
+  const freeIn = (r: R): [number, number] => {
+    for (let k = 0; k < 30; k++) { const x = rng.int(r.x + 2, r.x + r.w - 3), y = rng.int(r.y + 2, r.y + r.h - 3); if (lv.t(x, y) === T_FREE && !lv.props.some((p) => Math.abs(p.x - (x + 0.5) * TILE) < 12 && Math.abs(p.y - (y + 0.5) * TILE) < 12)) return [(x + 0.5) * TILE, (y + 0.5) * TILE]; }
+    return centre(r);
+  };
+  // Ziel-Kandidaten: Datenkern (fernster Raum), Terminals, Schaltkästen, Geiseln
+  order.forEach((ri, k) => {
+    const r = rooms[ri];
+    if (k === 0) { const [x, y] = freeIn(r); lv.markers.push({ kind: 'core', x, y, id: ri }); }
+    if (k < 4) { const [x, y] = freeIn(r); lv.markers.push({ kind: 'terminal', x, y, id: ri }); }
+    if (k >= 1 && k < 5) { const [x, y] = freeIn(r); lv.markers.push({ kind: 'panel', x, y, id: ri }); }
+    if (k < 3) { const [x, y] = freeIn(r); lv.markers.push({ kind: 'hostage', x, y, id: ri }); }
+  });
+  // Wachen mit Rundgängen, Kameras in Ecken
+  rooms.forEach((r, i) => {
+    if (i === 0) return;
+    const pts: number[] = [];
+    const n = r.w * r.h > 150 ? 4 : 2;
+    for (let k = 0; k < n; k++) { const [x, y] = freeIn(r); pts.push(Math.round(x), Math.round(y)); }
+    // manche laufen durch eine Tür in den Nachbarraum
+    if (adj[i].length && rng.chance(0.35)) { const [x, y] = freeIn(rooms[rng.pick(adj[i])]); pts.push(Math.round(x), Math.round(y)); }
+    lv.markers.push({ kind: 'guard', x: pts[0], y: pts[1], id: i, data: pts.join(',') });
+    if (r.w * r.h > 120 && rng.chance(0.6)) {
+      const cx = rng.chance(0.5) ? r.x + 1.6 : r.x + r.w - 2.6, cy = rng.chance(0.5) ? r.y + 1.6 : r.y + r.h - 2.6;
+      const [mx, my] = centre(r);
+      lv.markers.push({ kind: 'camera', x: (cx + 0.5) * TILE, y: (cy + 0.5) * TILE, a: Math.atan2(my - (cy + 0.5) * TILE, mx - (cx + 0.5) * TILE), id: i });
+    }
+  });
   return lv;
 }
 

@@ -323,10 +323,11 @@ export class Canvas2 extends Img {
     x |= 0; y |= 0;
     if (a >= 255) { this.px[y * this.w + x] = rgba(rgb); return; }
     const [r0, g0, b0, a0] = unrgba(this.px[y * this.w + x]);
-    const t = a / 255;
-    const na = Math.min(255, Math.round(a + a0 * (1 - t)));
-    const r = Math.round(((rgb >> 16) & 255) * t + r0 * (1 - t)), g = Math.round(((rgb >> 8) & 255) * t + g0 * (1 - t)), b = Math.round((rgb & 255) * t + b0 * (1 - t));
-    this.px[y * this.w + x] = rgba((r << 16) | (g << 8) | b, a0 === 0 ? a : na);
+    // Überblenden mit geradem Alpha (nicht vormultipliziert): Farbe nach Deckkraft gewichtet
+    const sa = a / 255, da = (a0 / 255) * (1 - sa), oa = sa + da;
+    if (oa <= 0) return;
+    const r = Math.round((((rgb >> 16) & 255) * sa + r0 * da) / oa), g = Math.round((((rgb >> 8) & 255) * sa + g0 * da) / oa), b = Math.round(((rgb & 255) * sa + b0 * da) / oa);
+    this.px[y * this.w + x] = rgba((r << 16) | (g << 8) | b, Math.min(255, Math.round(oa * 255)));
   }
   circle(cx: number, cy: number, r: number, rgb: number, a = 255): this {
     for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {

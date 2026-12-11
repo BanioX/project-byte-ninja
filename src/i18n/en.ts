@@ -13,4 +13,10 @@ export const en: Record<string, string> = {
   's.reboot.short': 'Reboot', 's.singularity.short': 'Singularity',
   'g.grapple.short': 'Grapple', 'g.emp.short': 'EMP', 'g.decoy.short': 'Decoy', 'g.hackdrone.short': 'Hack Drone', 'g.mines.short': 'Mines', 'g.phase.short': 'Phase',
   'g.jammer.short': 'Jammer', 'g.shield.short': 'Shield', 'g.scanner.short': 'Scanner', 'g.spike.short': 'Data Spike', 'g.smoke.short': 'Smoke', 'g.injector.short': 'Injector',
+  'run.rank': 'Rank {r}',
+  'obj.waves': 'Survive wave {n} of {m}', 'obj.endless': 'Endless Net – wave {n}', 'obj.defense': 'Hold the data core',
+  'obj.chase': 'Stop the courier', 'obj.race': 'Checkpoints {n}/{m}', 'obj.boss': 'Shut down the warden', 'obj.training': 'Free training',
+  'obj.steal': 'Steal the data core', 'obj.cut': 'Cut terminals {n}/{m}', 'obj.sabotage': 'Sabotage switchboxes {n}/{m}', 'obj.rescue': 'Free hostages {n}/{m}',
+  'obj.exit': 'Reach the exit',
+  'obj.lose.dead': 'Byte is down', 'obj.lose.core': 'The core was copied', 'obj.lose.escaped': 'The courier escaped', 'obj.lose.time': 'Time is up', 'obj.lose.hostage': 'A hostage was lost',
 };
