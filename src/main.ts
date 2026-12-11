@@ -2,7 +2,10 @@
  * Einstieg: Einstellungen laden, Sprache/Audio einrichten, Atlas laden, Phaser starten, Titel zeigen.
  */
 import './ui/style.css';
-import { setLang, t } from './i18n';
+import './ui/menus.css';
+import { setLang } from './i18n';
+import { App } from './ui/app';
+import { loadAtlasFrames } from './ui/dom';
 import { loadSettings } from './platform/storage';
 import { audio } from './audio/audio';
 import { createGame } from './game/boot';
@@ -47,14 +50,11 @@ async function boot(): Promise<void> {
     document.getElementById('title')?.remove();
     game.scene.start('run', cfg);
   };
-  if (params.has('play') || params.has('bot') || params.has('stress')) { start(); return; }
-  const title = document.createElement('div');
-  title.id = 'title';
-  title.innerHTML = `<div class="logo"><small>PROJECT:</small><b>BYTE-NINJA</b></div><p class="blink">${t('title.press')}</p>`;
-  document.getElementById('ui')!.appendChild(title);
-  const go = () => { window.removeEventListener('keydown', go); title.removeEventListener('pointerdown', go); audio.unlock(); start(); };
-  window.addEventListener('keydown', go); title.addEventListener('pointerdown', go);
-  Object.assign(((window as unknown as { bn?: object }).bn ??= {}), { game });
+  if (params.has('play') || params.has('bot') || params.has('stress') || params.has('type')) { start(); return; }
+  await loadAtlasFrames();
+  const app = new App(game, settings);
+  Object.assign(((window as unknown as { bn?: object }).bn ??= {}), { game, app });
+  app.title();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !/Electron/.test(navigator.userAgent)) {
     navigator.serviceWorker.register('sw.js').catch(() => undefined);
   }

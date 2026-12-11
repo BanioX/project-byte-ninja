@@ -41,6 +41,7 @@ export function castUlt(w: World): boolean {
   const p = w.player, k = p.kat;
   if (p.ult < 100) return false;
   p.ult = 0;
+  p.ults++;
   const def = k.def.ult;
   w.ultKind = def.id; w.ultT = 1.2;
   // Während die Ultimate wirkt, lädt sie sich nicht wieder auf

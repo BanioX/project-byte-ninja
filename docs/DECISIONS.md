@@ -38,3 +38,19 @@ Alle offenen Punkte der Vorgabe wurden hier entschieden, mit Begründung. Neuest
 | G1 | **Byte**: schlanker Cyber-Ninja, geschlossener Visierhelm mit LED-Anzeige (Gefühle/Zustände), Headset mit Antenne, Kapuzen-Techjacke mit gelben Blitznähten, Tech-Handschuhe, Stiefel mit Dash-Düsen. Farben Nachtblau, Graphit, Cyan, Gelb. | Eigene Figur; das Stimmungsbild diente nur für Farbwelt und Silhouette, keine Nummern, Logos oder Details daraus. |
 | G2 | **Gegner-Farbcode**: ECHO-Rosa/Magenta für alle Kopien, Elite mit gelbem Rand. | Freund/Feind auf einen Blick, auch bei Farbschwäche (zusätzlich Form und Umriss). |
 | G3 | **Katanas sind alle elektrisch blau-nah, aber farbcodiert** nach Seltenheit: Himmelblau (Gewöhnlich), Türkis (Ungewöhnlich), Kobalt (Selten), Violett (Episch), Gold (Legendär), Neonrosa (Mythisch), Weißblitz (Singulär). Dazu je eigene Klingenform (gerade, breit, gezackt, Sichel, Krone, gespalten, Leere). | Die Vorgabe „Klingen aus blauer Elektrizität“ bleibt erkennbar, Seltenheit liest man trotzdem an Farbe und Form. |
+
+## Kampagne und Menüs (Meilenstein 6)
+
+| # | Entscheidung | Warum |
+|---|---|---|
+| K1 | **Menüs sind DOM über der Spielfläche**, nicht Phaser. Steuerung über eine eigene Fokus-Navigation (`src/ui/nav.ts`): Pfeile/WASD/Stick räumlich, Enter/A, Esc/B, Q/E bzw. LB/RB für Reiter. | Text, Layout, Bildlauf, Safe Areas und Barrierefreiheit sind im DOM einfacher und schärfer; die RunScene läuft nur im Einsatz. |
+| K2 | **Die Kampagnenlogik (`src/core/campaign.ts`) arbeitet rein auf dem Spielstand**: Belohnung, Herausforderungen, Infektion, Befreiung, Aktwechsel, Talente, Werkstatt, Händler, Erfolge, Bestenlisten und NG+ sind ohne Browser testbar. | Unit-Tests ohne DOM, Balance-Simulation kann dieselben Regeln nutzen. |
+| K3 | **ECHO breitet sich in Schüben aus**: Nach jedem 2. Einsatz steigt die Infektion in 2–3 offenen Bezirken (ab Akt 3: 3) um 8–15 %. Bezirke neben stark befallenen sind wahrscheinlicher. Befreite Bezirke sind geschützt, solange kein Nachbar über 80 % liegt. | Druck auf der Karte ohne Zeitlimit; Befreien lohnt sich dauerhaft, aber nicht endgültig. |
+| K4 | **Akt-Tore über Kern-Schlüssel** (Akt 2: 1, Akt 3: 2, Akt 4: 3). Wächter geben je 1, jeder 4. Bezirks-Einsatz 1, die Nachtschicht tauscht 60 Fragmente gegen 1. | Verbindet Story, wiederholbare Einsätze und Hacker-Kollektiv; niemand bleibt stecken. |
+| K5 | **Bezirks-Einsätze rotieren** (Säuberung, Verteidigung, Infiltration, Verfolgung, Wettlauf), stärker mit Akt und Infektion, und senken die Infektion um 15. | Wiederholbar mit Abwechslung, Belohnung passt zum Risiko. |
+| K6 | **Katana-Entwicklung braucht Einsatzpunkte und Fragmente**, Gadget-Stufen nur Fragmente, Werkstatt-Upgrades und Implantate Credits. | Drei Währungen mit klarer Aufgabe: Credits = Breite, Fragmente = Tiefe, Schlüssel = Fortschritt. |
+| K7 | **Händler nur, solange ein Händler-Bezirk unter 70 % Infektion ist.** Das Angebot (4 Implantate) wechselt nach jedem Einsatz. | Die Karte wirkt auf den Unterschlupf zurück. |
+| K8 | **Symbole und Funk-Porträts aus Code**: 9×9-Pixelsymbole (`src/ui/glyphs.ts`), 24×24-Porträts je Sprecher und Stimmung (`src/ui/portraits.ts`). Katanas und Gegner zeigen im Menü die echten Atlas-Bilder, Katanas drehend. | Keine fremden Assets; einheitlicher Pixel-Look. |
+| K9 | **Funksprüche laufen über `radio()`**: Text erscheint Zeichen für Zeichen, Piep-Stimme je Sprecher, Überspringen jederzeit. Vor- und Nachgespräche erscheinen nur beim ersten Mal (`flags.seen_*`). | Story ohne Wiederholungen beim erneuten Spielen. |
+| K10 | **Wächter ohne eigene Daten fallen vorerst auf den Schrottkoloss zurück**, bis Meilenstein 7 die 8 Bosse mit Phasen bringt. | Jeder Meilenstein bleibt spielbar. |
+| K11 | **„Oma Pixel“ heißt auf Englisch „Granny Pixel“.** | Die Vorgabe nannte keinen englischen Namen; so bleibt der warme Ton. |

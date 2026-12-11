@@ -788,6 +788,7 @@ function jump(w: World): void {
 function startDash(w: World): void {
   const p = w.player, i = w.intent;
   p.dashCharges--;
+  p.dashes++;
   const perfect = p.threat > 0;
   const dir = i.mx || i.my ? Math.atan2(i.my, i.mx) : p.aim;
   if (p.z > 0) { p.z = Math.max(0, p.z); }
@@ -849,6 +850,7 @@ function swapKatana(w: World): void {
 // ---------------------------------------------------------------------- Interaktion, Hacken
 function finishHack(w: World): void {
   const p = w.player;
+  p.hacks++;
   if (p.hackId >= 1000) {
     const m = w.level.markers[p.hackId - 1000];
     if (m) { m.data = 'hacked'; applyMarkerHack(w, p.hackId - 1000); w.fx.emit('hack', m.x, m.y, 0, 1, m.kind, 0, 0, 0, 0, p.hackId - 1000); }

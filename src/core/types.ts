@@ -229,7 +229,7 @@ export interface DistrictDef {
   x: number; y: number;
   neighbors: string[];
   /** Thema für Ebenen-Erzeugung */
-  theme: 'market' | 'towers' | 'harbor' | 'industry' | 'servers' | 'rail' | 'slums' | 'neon' | 'corp' | 'park' | 'canal' | 'core';
+  theme: 'market' | 'downtown' | 'harbor' | 'industry' | 'server' | 'slums' | 'corp' | 'rail' | 'rooftop' | 'core' | 'hub';
   startInfection: number;
   /** Belohnung bei Befreiung */
   liberate: { credits: number; frags: number; katana?: string; perk?: string };

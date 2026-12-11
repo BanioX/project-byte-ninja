@@ -1,8 +1,12 @@
 import { de } from './de';
 import { en } from './en';
+import { contentDe } from './content_de';
+import { contentEn } from './content_en';
+import { storyDe } from './story_de';
+import { storyEn } from './story_en';
 
 export type Lang = 'de' | 'en';
-const DICTS: Record<Lang, Record<string, string>> = { de, en };
+const DICTS: Record<Lang, Record<string, string>> = { de: { ...contentDe, ...storyDe, ...de }, en: { ...contentEn, ...storyEn, ...en } };
 let lang: Lang = 'de';
 
 /** Systemsprache erkennen: Deutsch ist Standard, Englisch für alle anderen Sprachen */

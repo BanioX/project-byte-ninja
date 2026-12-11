@@ -40,10 +40,14 @@ export interface RunConfig {
   render?: RenderSettings;
   /** Bot spielt (Anziehungsmodus, Tests, Trailer) */
   bot?: boolean;
+  /** Tastenbelegung aus den Einstellungen */
+  keys?: Record<string, string[]>;
+  colorblind?: boolean;
   /** Ende melden (gewonnen/verloren) */
   onEnd?: (r: RunResult) => void;
 }
-export interface RunResult { win: boolean; why: string; time: number; kills: number; maxCombo: number; style: number; perfects: number; finishers: number; takedowns: number; dmgTaken: number; alarms: number; detected: boolean; copies: number; copiesStopped: number; swaps: number; gadgets: number; rank: string; score: number; wave: number; }
+export type { RunResult } from '../core/campaign';
+import type { RunResult } from '../core/campaign';
 
 export class RunScene extends Phaser.Scene {
   world!: World;
@@ -61,12 +65,15 @@ export class RunScene extends Phaser.Scene {
   speed = 1;
   private rotCd = 0;
   private ended = false;
+  /** Zeitpunkt (performance.now) der Ergebnis-Meldung, vorher zeigt das Banner */
+  private endAt = -1;
+  private endResult: RunResult | null = null;
   private debugEl: HTMLElement | null = null;
   private fpsAcc = 0; private fpsN = 0; private fps = 60;
   onPause: (() => void) | null = null;
   constructor() { super('run'); }
 
-  init(cfg: RunConfig): void { this.cfg = cfg; this.ended = false; this.acc = 0; this.paused = false; }
+  init(cfg: RunConfig): void { this.cfg = cfg; this.ended = false; this.endAt = -1; this.endResult = null; this.acc = 0; this.paused = false; }
 
   create(): void {
     const cfg = this.cfg;
@@ -82,6 +89,7 @@ export class RunScene extends Phaser.Scene {
     this.rend.onText = (k, v) => this.onText(k, v);
     this.rend.onRumble = (s, ms) => { haptic(s, ms); this.rumble(s, ms); };
     this.input2 = new Input(this.game.canvas);
+    if (cfg.keys) Object.assign(this.input2.keys, cfg.keys);
     this.input2.toCam = (x, y) => {
       const cam = this.cameras.main;
       const sx = x * (this.scale.width / this.game.canvas.getBoundingClientRect().width), sy = y * (this.scale.height / this.game.canvas.getBoundingClientRect().height);
@@ -136,6 +144,17 @@ export class RunScene extends Phaser.Scene {
     if (!this.ended) this.checkEnd();
   }
 
+  /** Pause umschalten (Menü über dem Spiel) */
+  setPaused(p: boolean): void { this.paused = p; audio.setPaused(p); }
+  /** Einsatz abbrechen: zählt als verloren */
+  abort(): void {
+    if (this.ended) return;
+    this.rules.lose = true; this.rules.loseWhy = 'obj.lose.abort';
+    this.world.player.state = 'dead'; this.world.player.st = 2;
+    this.setPaused(false);
+    this.checkEnd();
+  }
+
   private checkEnd(): void {
     const w = this.world, p = w.player;
     const ru = this.rules;
@@ -144,10 +163,10 @@ export class RunScene extends Phaser.Scene {
     if (!lose && !win) return;
     this.ended = true;
     const rate = rateMission({ type: ru.spec.type, time: ru.timer, par: ru.spec.par, dmgTaken: p.dmgTaken, maxHp: p.maxHp, style: p.styleTotal, maxCombo: p.maxCombo, alarms: w.alarms, detected: w.detected, takedowns: p.takedowns, kills: w.kills });
-    const r: RunResult = { win: !!win, why: ru.loseWhy, time: ru.timer, kills: w.kills, maxCombo: p.maxCombo, style: p.styleTotal, perfects: p.perfects, finishers: p.finishers, takedowns: p.takedowns, dmgTaken: p.dmgTaken, alarms: w.alarms, detected: w.detected, copies: w.copiesMade, copiesStopped: w.copiesStopped, swaps: p.swaps, gadgets: p.gadgetUses, rank: win ? rate.rank : 'D', score: win ? rate.score : 0, wave: ru.done };
+    const r: RunResult = { win: !!win, why: ru.loseWhy, time: ru.timer, kills: w.kills, maxCombo: p.maxCombo, style: p.styleTotal, perfects: p.perfects, finishers: p.finishers, takedowns: p.takedowns, dmgTaken: p.dmgTaken, alarms: w.alarms, detected: w.detected, copies: w.copiesMade, copiesStopped: w.copiesStopped, swaps: p.swaps, gadgets: p.gadgetUses, rank: win ? rate.rank : 'D', score: win ? rate.score : 0, wave: ru.done, dashes: p.dashes, hacks: p.hacks, launches: p.launches, airHits: p.airHitsTotal, ults: p.ults, useKatana: [p.katanas[0]?.use ?? 0, p.katanas[1]?.use ?? 0], seen: [...new Set(w.enemies.filter((e) => e.def).map((e) => e.def.id))] };
     if (win) { this.hud.showBanner(t('run.clear'), t('run.rank', { r: r.rank }), 2400); audio.sfx('victory'); w.player.state = 'victory'; }
     else { this.hud.showBanner(t('run.down'), ru.loseWhy ? t(ru.loseWhy) : '', 2400); audio.sfx('fail'); }
-    this.time.delayedCall(2200, () => this.cfg.onEnd?.(r));
+    this.endAt = performance.now() + 2200; this.endResult = r;
   }
 
   update(_time: number, delta: number): void {
@@ -157,6 +176,10 @@ export class RunScene extends Phaser.Scene {
     if (inp.pause()) { this.onPause?.(); }
     if (inp.debug()) this.toggleDebug();
     if (this.paused) { inp.endFrame(); return; }
+    if (this.endResult && performance.now() >= this.endAt) {
+      // außerhalb des Phaser-Takts melden: der Empfänger darf die Szene beenden
+      { const r = this.endResult; this.endResult = null; setTimeout(() => this.cfg.onEnd?.(r), 0); }
+    }
     this.rotCd -= dt;
     const r = inp.rotate();
     if (r && this.rotCd <= 0) { this.rend.turn(r); this.rotCd = 0.25; }

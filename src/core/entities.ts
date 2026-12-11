@@ -78,6 +78,7 @@ export class Player {
   /** Statistik für Wertung und Erfolge */
   dmgTaken = 0; hitsTaken = 0; perfects = 0; finishers = 0; maxCombo = 0; swaps = 0; kills = 0; takedowns = 0; gadgetUses = 0; launches = 0; airHitsTotal = 0;
   styleTotal = 0;
+  dashes = 0; hacks = 0; ults = 0;
   get kat(): KatanaRun { return this.katanas[this.active]; }
 }
 
