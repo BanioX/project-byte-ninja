@@ -43,6 +43,8 @@ export function castUlt(w: World): boolean {
   p.ult = 0;
   const def = k.def.ult;
   w.ultKind = def.id; w.ultT = 1.2;
+  // Während die Ultimate wirkt, lädt sie sich nicht wieder auf
+  w.ultLock = w.real + Math.max(2, (skillAt(def, k.evo).dur ?? 0) + 1);
   w.hitstop = 0.12; w.zoomPunch = 1.6; w.addShake(6);
   run(w, def, skillAt(def, k.evo));
   p.style += 60;

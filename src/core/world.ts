@@ -96,6 +96,8 @@ export class World {
   emptyStep = false;
   /** Laufende Ultimative (für Darstellung/Musik) */
   ultT = 0; ultKind = '';
+  /** Echtzeit, bis zu der Treffer die Ultimate nicht laden (während sie wirkt) */
+  ultLock = 0;
   /** Scanner aktiv (zeigt Schwachstellen und Sichtkegel) */
   scanT = 0;
   /** Neustart-Welle (Kopieren gestoppt) */
@@ -372,7 +374,7 @@ export class World {
       p.style += gain; p.styleTotal += gain;
       p.lastMoves.push(move); if (p.lastMoves.length > 4) p.lastMoves.shift();
       p.rank = rankOf(p.style);
-      p.ult = Math.min(100, p.ult + ultGain(p.rank, p.stats.ultRate) * (h.kind === 'skill' ? 0.5 : 1));
+      if (this.real >= this.ultLock) p.ult = Math.min(100, p.ult + ultGain(p.rank, p.stats.ultRate) * (h.kind === 'skill' ? 0.5 : 1));
       kat.use += 1;
       if (p.stats.lifesteal > 0) p.hp = Math.min(p.maxHp, p.hp + dmg * p.stats.lifesteal);
     }
@@ -387,7 +389,7 @@ export class World {
     this.kills++;
     this.player.kills++;
     const p = this.player;
-    p.ult = Math.min(100, p.ult + 2.5 * p.stats.ultRate);
+    if (this.real >= this.ultLock) p.ult = Math.min(100, p.ult + 2.5 * p.stats.ultRate);
     p.style += 8; p.rank = rankOf(p.style);
     this.fx.emit('kill', e.x, e.y, dir, how, e.def.id, e.affixes.length ? AFFIXES[e.affixes[0]].color : 0, e.z, 0, 0, e.idx);
     if (e.state === 'copying') { this.copiesStopped++; }

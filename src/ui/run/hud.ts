@@ -62,13 +62,14 @@ export class Hud {
   showBanner(text: string, sub = '', ms = 1600): void {
     this.banner.innerHTML = `<b>${text}</b>${sub ? `<i>${sub}</i>` : ''}`;
     this.banner.classList.remove('on'); void this.banner.offsetWidth; this.banner.classList.add('on');
-    this.bannerT = ms / 1000;
+    this.bannerT = performance.now() + ms;
   }
   setObjective(text: string): void { this.set('obj', text, () => { this.obj.textContent = text; this.obj.style.display = text ? '' : 'none'; }); }
 
   update(w: World, dt: number): void {
     const p = w.player;
-    if (this.bannerT > 0) { this.bannerT -= dt; if (this.bannerT <= 0) this.banner.classList.remove('on'); }
+    // Echtzeit statt Spielzeit: das Banner verschwindet auch bei Zeitlupe oder niedriger Bildrate pünktlich
+    if (this.bannerT > 0 && performance.now() >= this.bannerT) { this.bannerT = 0; this.banner.classList.remove('on'); }
     // Leben
     const hp = Math.max(0, p.hp / p.maxHp);
     this.lagHp = this.lagHp > hp ? Math.max(hp, this.lagHp - dt * 0.6) : hp;
