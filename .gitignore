@@ -1,0 +1,12 @@
+node_modules/
+dist/
+release/
+test-results/
+playwright-report/
+android/
+ios/
+.wrangler/
+.cf/
+/trailer/
+/shots/
+/public/assets/gen/

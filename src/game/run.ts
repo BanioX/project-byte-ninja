@@ -1,0 +1,190 @@
+/**
+ * Ein Einsatz im Spiel: Phaser-Szene mit fester Logik-Schrittweite (60 Hz), Darstellung, Eingabe, HUD, Ton.
+ * Die Szene kennt nur World/Renderer/Input; Missionsregeln kommen über RunConfig (Wellen, Ziele, Ende).
+ */
+import Phaser from 'phaser';
+import { World, DIFFICULTIES, type WorldOpts } from '../core/world';
+import { generateLevel, type GenOpts } from '../core/levelgen';
+import { WaveDirector, type WaveSpec } from '../core/waves';
+import { emptyIntent, type Intent } from '../core/intent';
+import { Renderer, defaultRenderSettings, type RenderSettings } from '../render/renderer';
+import { Input } from '../input/input';
+import { touch, isTouchDevice } from '../input/touch';
+import { Hud } from '../ui/run/hud';
+import { audio } from '../audio/audio';
+import { haptic } from '../platform/storage';
+import { t } from '../i18n';
+import type { MissionType } from '../core/types';
+import type { KatanaRun, GadgetRun, PlayerStats } from '../core/entities';
+import type { Track } from '../audio/api';
+import { Bot } from '../core/bot';
+
+export const STEP = 1 / 60;
+
+export interface RunConfig {
+  seed: number;
+  level: GenOpts;
+  mode: MissionType;
+  difficulty?: string;
+  katanas: KatanaRun[];
+  gadgets: GadgetRun[];
+  stats?: PlayerStats;
+  waves?: WaveSpec[];
+  loopWaves?: boolean;
+  infection?: number;
+  ng?: number;
+  music?: Track;
+  render?: RenderSettings;
+  /** Bot spielt (Anziehungsmodus, Tests, Trailer) */
+  bot?: boolean;
+  /** Ende melden (gewonnen/verloren) */
+  onEnd?: (r: RunResult) => void;
+}
+export interface RunResult { win: boolean; time: number; kills: number; maxCombo: number; style: number; perfects: number; finishers: number; dmgTaken: number; alarms: number; detected: boolean; }
+
+export class RunScene extends Phaser.Scene {
+  world!: World;
+  rend!: Renderer;
+  input2!: Input;
+  hud!: Hud;
+  cfg!: RunConfig;
+  director: WaveDirector | null = null;
+  bot: Bot | null = null;
+  private acc = 0;
+  private intent: Intent = emptyIntent();
+  paused = false;
+  /** Zeitraffer für Tests (Schritte pro Bild) */
+  speed = 1;
+  private rotCd = 0;
+  private ended = false;
+  private debugEl: HTMLElement | null = null;
+  private fpsAcc = 0; private fpsN = 0; private fps = 60;
+  onPause: (() => void) | null = null;
+  constructor() { super('run'); }
+
+  init(cfg: RunConfig): void { this.cfg = cfg; this.ended = false; this.acc = 0; this.paused = false; }
+
+  create(): void {
+    const cfg = this.cfg;
+    const level = generateLevel(cfg.level);
+    const diff = DIFFICULTIES.find((d) => d.id === cfg.difficulty) ?? DIFFICULTIES[1];
+    const opts: WorldOpts = { seed: cfg.seed, diff, katanas: cfg.katanas, gadgets: cfg.gadgets, stats: cfg.stats, mode: cfg.mode, infection: cfg.infection, ng: cfg.ng };
+    this.world = new World(level, opts);
+    this.rend = new Renderer(this, this.world, cfg.render ?? defaultRenderSettings());
+    this.rend.onSfx = (s, o) => audio.sfx(s, o);
+    this.rend.onText = (k, v) => this.onText(k, v);
+    this.rend.onRumble = (s, ms) => { haptic(s, ms); this.rumble(s, ms); };
+    this.input2 = new Input(this.game.canvas);
+    this.input2.toCam = (x, y) => {
+      const cam = this.cameras.main;
+      const sx = x * (this.scale.width / this.game.canvas.getBoundingClientRect().width), sy = y * (this.scale.height / this.game.canvas.getBoundingClientRect().height);
+      const p = cam.getWorldPoint(sx, sy);
+      return [p.x, p.y];
+    };
+    const ui = document.getElementById('ui')!;
+    this.hud = new Hud(ui);
+    if (isTouchDevice()) { touch.mount(ui); touch.show(true); }
+    this.bot = cfg.bot ? new Bot(0.85, cfg.seed + 1) : null;
+    this.director = cfg.waves ? new WaveDirector(cfg.waves, !!cfg.loopWaves) : null;
+    this.world.onKill = () => undefined;
+    this.layout();
+    this.scale.on('resize', this.layout, this);
+    audio.music(cfg.music ?? 'action');
+    this.events.once('shutdown', () => this.cleanup());
+    (window as unknown as { bn: Record<string, unknown> }).bn = Object.assign((window as unknown as { bn?: Record<string, unknown> }).bn ?? {}, { scene: this, world: this.world, fast: (s: number) => this.fast(s) });
+  }
+
+  private layout(): void {
+    const w = this.scale.width, h = this.scale.height;
+    // Ziel: ca. 360 Weltpixel hoch sichtbar
+    const zoom = h / 320;
+    this.rend.baseZoom = zoom;
+    this.rend.resize(w / zoom, h / zoom);
+    this.cameras.main.setSize(w, h);
+  }
+
+  private rumble(s: number, ms: number): void {
+    try {
+      const pads = navigator.getGamepads?.() ?? [];
+      for (const p of pads) {
+        const act = (p as Gamepad & { vibrationActuator?: { playEffect: (t: string, o: object) => Promise<unknown> } } | null)?.vibrationActuator;
+        if (act) void act.playEffect('dual-rumble', { duration: ms, strongMagnitude: s, weakMagnitude: Math.min(1, s * 1.3) }).catch(() => undefined);
+      }
+    } catch { /* egal */ }
+  }
+
+  private onText(k: string, v: number): void {
+    if (k === 'wave') this.hud.showBanner(t('run.wave', { n: v }), this.director ? `${v} / ${this.director.total}` : '', 1400);
+    else if (k === 'tacticOn') this.hud.showBanner(t('run.tactic'), t('run.tacticHint'), 900);
+    else if (k === 'relayCut') this.hud.showBanner(t('run.relay'), '', 1000);
+  }
+
+  /** Logik schneller laufen lassen (Tests): s Sekunden sofort simulieren */
+  fast(s: number): void { const n = Math.round(s / STEP); for (let i = 0; i < n; i++) this.tick(this.intent); }
+
+  private tick(intent: Intent): void {
+    if (this.bot) intent = this.bot.think(this.world, STEP);
+    this.world.step(STEP, intent);
+    this.director?.update(this.world, STEP * this.world.slow);
+    if (!this.ended) this.checkEnd();
+  }
+
+  private checkEnd(): void {
+    const w = this.world, p = w.player;
+    const lose = p.state === 'dead' && p.st > 1.6;
+    const win = this.director?.done && w.alive === 0;
+    if (!lose && !win) return;
+    this.ended = true;
+    const r: RunResult = { win: !!win, time: w.time, kills: w.kills, maxCombo: p.maxCombo, style: p.styleTotal, perfects: p.perfects, finishers: p.finishers, dmgTaken: p.dmgTaken, alarms: w.alarms, detected: w.detected };
+    if (win) { this.hud.showBanner(t('run.clear'), '', 2400); audio.sfx('victory'); } else { this.hud.showBanner(t('run.down'), '', 2400); audio.sfx('fail'); }
+    this.time.delayedCall(2200, () => this.cfg.onEnd?.(r));
+  }
+
+  update(_time: number, delta: number): void {
+    const dt = Math.min(delta / 1000, 0.1);
+    const inp = this.input2;
+    this.fpsAcc += dt; this.fpsN++; if (this.fpsAcc > 0.5) { this.fps = this.fpsN / this.fpsAcc; this.fpsAcc = 0; this.fpsN = 0; }
+    if (inp.pause()) { this.onPause?.(); }
+    if (inp.debug()) this.toggleDebug();
+    if (this.paused) { inp.endFrame(); return; }
+    this.rotCd -= dt;
+    const r = inp.rotate();
+    if (r && this.rotCd <= 0) { this.rend.turn(r); this.rotCd = 0.25; }
+    inp.poll(this.rend.view, this.world.player.x, this.world.player.y, this.intent);
+    this.acc += dt * this.speed;
+    let first = true;
+    while (this.acc >= STEP) {
+      this.tick(this.intent);
+      if (first) { first = false; clearEdges(this.intent); }
+      this.acc -= STEP;
+    }
+    inp.endFrame();
+    this.rend.update(dt);
+    this.hud.device = inp.device;
+    this.hud.update(this.world, dt);
+    touch.setUltReady(this.world.player.ult >= 100);
+    // Musik folgt dem Kampf
+    const w = this.world;
+    audio.setIntensity(Math.min(1, w.alive / 40 + (w.player.combo > 10 ? 0.2 : 0)));
+    audio.setRank(w.player.rank);
+    audio.setOverclock(w.player.overclock > 0);
+    if (this.debugEl) this.debugEl.textContent = `FPS ${this.fps.toFixed(0)}  Gegner ${w.alive}  Partikel ${this.rend.parts.alive}  Geschosse ${w.projs.filter((q) => q.alive).length}  Zeit ${w.time.toFixed(1)}  Welle ${(this.director?.wave ?? 0) + 1}`;
+  }
+  toggleDebug(): void {
+    if (this.debugEl) { this.debugEl.remove(); this.debugEl = null; return; }
+    this.debugEl = document.createElement('div'); this.debugEl.className = 'debug';
+    document.getElementById('ui')!.appendChild(this.debugEl);
+  }
+  private cleanup(): void {
+    this.scale.off('resize', this.layout, this);
+    this.input2.destroy();
+    this.hud.destroy();
+    this.debugEl?.remove(); this.debugEl = null;
+    touch.unmount();
+    this.rend.destroy();
+  }
+}
+
+function clearEdges(i: Intent): void {
+  i.attackP = i.attackR = i.launcher = i.slam = i.dash = i.skill1 = i.skill2 = i.ult = i.gadget1 = i.gadget2 = i.swap = i.interact = i.tactic = false;
+}
