@@ -9,6 +9,7 @@ import type { GenOpts } from '../core/levelgen';
 import { playerStats, katanaRuns, gadgetRuns } from '../core/campaign';
 import { districtById } from '../data/districts';
 import { ENEMIES } from '../data/enemies';
+import { bossById } from '../data/bosses';
 import { renderSettingsFrom } from '../render/renderer';
 
 const LAYOUT: Record<string, GenOpts['layout']> = { waves: 'arena', endless: 'arena', defense: 'arena', chase: 'arena', race: 'arena', boss: 'boss', stealth: 'stealth', training: 'training' };
@@ -17,9 +18,8 @@ const MUSIC: Record<string, Track> = { waves: 'action', endless: 'action', defen
 export function runConfigFor(s: SaveData, m: MissionDef, settings: Settings, extra: Partial<RunConfig> = {}): RunConfig {
   const d = m.district ? districtById(m.district) : null;
   const theme = (m.type === 'stealth' ? (d?.theme === 'server' || d?.theme === 'core' ? d.theme : 'corp') : d?.theme ?? 'market') as GenOpts['theme'];
-  // Wächter ohne eigene Daten (kommen mit Meilenstein 7) fallen auf einen großen Gegner zurück
-  const boss = m.boss && ENEMIES.some((e) => e.id === m.boss) ? m.boss : m.boss ? 'golem' : undefined;
-  const isFinal = m.id === 'm4_07' || m.id === 'm4_08';
+  const boss = m.boss && (bossById(m.boss) || ENEMIES.some((e) => e.id === m.boss)) ? m.boss : m.boss ? 'golem' : undefined;
+  const isFinal = m.boss ? bossById(m.boss)?.music === 'final' : false;
   return {
     seed: m.seed + (s.missions[m.id]?.done ?? 0) * 17 + s.ng * 1000,
     level: { seed: m.seed, theme: m.type === 'training' ? 'hub' as GenOpts['theme'] : theme, layout: LAYOUT[m.type] ?? 'arena' },

@@ -77,6 +77,12 @@ export const MISSIONS: MissionDef[] = [
 export const missionById = (id: string): MissionDef | undefined => MISSIONS.find((m) => m.id === id);
 
 /** Wiederholbare Bezirks-Einsätze: Art reihum, Stärke nach Akt und Infektion. Senken die Infektion. */
+/** Endlos-Netz: Gegner aus allen bisher erreichten Akten, Wellen wiederholen sich und werden größer */
+export function endlessMission(act: number, seed: number): MissionDef {
+  const a = Math.max(1, Math.min(4, act)) as 1 | 2 | 3 | 4;
+  return { id: 'endless', act: a, district: '', type: 'endless', size: 99, mix: MIX[a], after: [], keys: 0, par: 600, reward: { credits: 0, frags: 0 }, cleanse: 0, pre: '', post: '', challenges: [], seed };
+}
+
 export function districtOp(district: string, act: number, n: number, infection: number): MissionDef {
   const types: MissionType[] = ['waves', 'defense', 'stealth', 'chase', 'race', 'waves'];
   const goals: StealthGoal[] = ['steal', 'cut', 'sabotage', 'rescue'];

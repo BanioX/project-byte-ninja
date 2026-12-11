@@ -8,6 +8,7 @@ import { h, fmtTime, toast } from '../dom';
 import { glyph } from '../glyphs';
 import { t } from '../../i18n';
 import { DISTRICTS } from '../../data/districts';
+import { creditsScreen } from './credits';
 
 export function titleScreen(app: App): void {
   void loadAllSlots().then((slots) => {
@@ -17,6 +18,7 @@ export function titleScreen(app: App): void {
       h('div.menu',
         recent ? h('button.btn.big', { 'data-autofocus': true, onclick: () => app.open(recent) }, t('ui.continue'), h('small', `${t('ui.slot', { n: recent.slot + 1 })} · ${t('ui.act', { n: recent.act })} · ${t('ui.level', { n: recent.level })}`)) : null,
         h('button.btn.big', { 'data-autofocus': !recent, onclick: () => slotsScreen(app) }, recent ? t('ui.slots') : t('ui.newGame')),
+        h('button.btn.small', { onclick: () => creditsScreen(app, null, () => app.title()) }, t('cr.title')),
       ),
       h('p.foot', t('ui.footer')),
     );

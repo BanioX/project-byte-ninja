@@ -15,9 +15,10 @@ import { katanaSlot, gadgetSlot } from './briefing';
 import { KATANAS, EVO_DMG } from '../../data/katanas';
 import { GADGETS } from '../../data/gadgets';
 import { ENEMIES } from '../../data/enemies';
+import { BOSSES } from '../../data/bosses';
 import { TALENTS, TIER_NEED, IMPLANTS, UPGRADES, ACHIEVEMENTS, GADGET_COST } from '../../data/progression';
 import { LORE } from '../../data/story';
-import { MISSIONS } from '../../data/missions';
+import { MISSIONS, endlessMission } from '../../data/missions';
 import { RARITY_COLORS, RARITY_SHAPES, hex } from '../../art/palette';
 import {
   canEvolve, evolve, evoCost, talentOpen, learnTalent, respec, respecCost, buyUpgrade, upgradeGadget,
@@ -29,7 +30,8 @@ import { radio } from '../radio';
 export type HubTab = 'workshop' | 'gear' | 'talents' | 'trader' | 'nightshift' | 'training' | 'trophies' | 'archive';
 const TABS: HubTab[] = ['workshop', 'gear', 'talents', 'trader', 'nightshift', 'training', 'trophies', 'archive'];
 let selKatana = '';
-let codexTab: 'enemies' | 'katanas' | 'gadgets' | 'lore' = 'enemies';
+let ngConfirm = false;
+let codexTab: 'enemies' | 'bosses' | 'katanas' | 'gadgets' | 'lore' = 'enemies';
 
 export function hubScreen(app: App, tab: HubTab): void {
   const s = app.save!;
@@ -188,7 +190,7 @@ const PANES: Record<HubTab, (app: App, redraw: () => void) => (HTMLElement | nul
   training(app) {
     const s = app.save!;
     const train: MissionDef = { id: 'training', act: 1, district: '', type: 'training', size: 1, mix: [], after: [], keys: 0, par: 0, reward: { credits: 0, frags: 0 }, cleanse: 0, pre: '', post: '', challenges: [], seed: 77 };
-    const endless: MissionDef = { id: 'endless', act: Math.max(1, Math.min(4, s.act)) as 1, district: '', type: 'endless', size: 99, mix: [], after: [], keys: 0, par: 600, reward: { credits: 0, frags: 0 }, cleanse: 0, pre: '', post: '', challenges: [], seed: 4242 + s.stats.missions };
+    const endless = endlessMission(s.act, 4242 + s.stats.missions);
     const best = s.scores.endless?.[0];
     return [
       h('div.modes',
@@ -217,7 +219,7 @@ const PANES: Record<HubTab, (app: App, redraw: () => void) => (HTMLElement | nul
         h('ol', ...s.scores[id].slice(0, 5).map((e) => h('li', h('span.rank.r' + e.rank, e.rank), ' ', fmtNum(e.score), h('small', ' ', fmtTime(e.time), ' · ', e.date)))))));
     return [
       s.flags.finished ? h('div.ngp', h('p.gold', t('ui.finished', { e: s.ending ? t('a.end_' + s.ending + '.name') : '—' })),
-        h('button.btn.buy', { onclick: () => { startNgPlus(s); app.persist(); toast(t('ui.ngStarted', { n: s.ng }), 'gold'); redraw(); } }, t('ui.startNg', { n: s.ng + 1 }))) : null,
+        h('button.btn.buy', { 'data-key': 'ngp', onclick: () => { if (!ngConfirm) { ngConfirm = true; redraw(); return; } ngConfirm = false; startNgPlus(s); app.persist(); toast(t('ui.ngStarted', { n: s.ng }), 'gold'); radio(app, 'ngplus', () => app.map()); } }, ngConfirm ? t('ui.confirmNg') : t('ui.startNg', { n: s.ng + 1 }))) : null,
       h('h3', t('ui.achievements'), ' ', h('small.dim', `${got.size} / ${ACHIEVEMENTS.length}`)), ach,
       h('h3', t('ui.leaderboards')), boards.childElementCount ? boards : h('p.dim', t('ui.noScores')),
       h('h3', t('ui.lifeStats')),
@@ -228,11 +230,15 @@ const PANES: Record<HubTab, (app: App, redraw: () => void) => (HTMLElement | nul
   // ------------------------------------------------------------ Archiv (Kodex)
   archive(app, redraw) {
     const s = app.save!;
-    const tabs = h('div.subtabs', ...(['enemies', 'katanas', 'gadgets', 'lore'] as const).map((c) => h('button.tab' + (c === codexTab ? '.on' : ''), { 'data-key': 'cx-' + c, onclick: () => { codexTab = c; redraw(); } }, t('codex.' + c))));
+    const tabs = h('div.subtabs', ...(['enemies', 'bosses', 'katanas', 'gadgets', 'lore'] as const).map((c) => h('button.tab' + (c === codexTab ? '.on' : ''), { 'data-key': 'cx-' + c, onclick: () => { codexTab = c; redraw(); } }, t('codex.' + c))));
     let items: HTMLElement[] = [];
     if (codexTab === 'enemies') items = ENEMIES.filter((e, i, a) => a.findIndex((x) => x.id === e.id) === i && e.id !== 'dummy').map((e) => {
       const seen = s.codex.enemies.includes(e.id);
       return h('div.cx' + (seen ? '' : '.unknown'), h('div.cx-img', seen ? artOf(e.art, 72) : glyph('lock', 36)), h('div', h('b', seen ? t('e.' + e.id + '.name') : t('codex.unknown')), seen ? h('p.small', t('e.' + e.id + '.desc')) : null));
+    });
+    if (codexTab === 'bosses') items = BOSSES.map((b) => {
+      const seen = s.codex.bosses.includes(b.id);
+      return h('div.cx' + (seen ? '' : '.unknown'), h('div.cx-img', seen ? artOf(b.art, 72) : glyph('boss', 36)), h('div', h('b', seen ? t('b.' + b.id + '.name') : t('codex.unknown')), seen ? h('p.small', t('b.' + b.id + '.desc')) : null));
     });
     if (codexTab === 'katanas') items = KATANAS.map((k) => {
       const seen = s.codex.katanas.includes(k.id);

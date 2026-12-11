@@ -12,6 +12,10 @@ import { portraitUrl } from './portraits';
 
 export interface RadioChoice { id: string; label: string; }
 
+let abortCurrent: (() => void) | null = null;
+/** Laufenden Funkspruch ohne Rückruf schließen (z. B. wenn ein Einsatz direkt startet) */
+export function closeRadio(): void { abortCurrent?.(); }
+
 export function radio(app: App, scene: string, done: (choice?: string) => void, choices?: RadioChoice[]): void {
   const lines: Line[] = SCENES[scene] ?? [];
   if (!lines.length) { done(); return; }
@@ -35,8 +39,11 @@ export function radio(app: App, scene: string, done: (choice?: string) => void, 
     audio.stopVoice(); audio.setDucked(false);
     nav.pop(scope);
     el.remove();
+    abortCurrent = null;
     done(choice);
   };
+  closeRadio();
+  abortCurrent = () => { if (ended) return; ended = true; cancelAnimationFrame(raf); audio.stopVoice(); audio.setDucked(false); nav.pop(scope); el.remove(); abortCurrent = null; };
   const showChoices = () => {
     if (!choices || opts.childElementCount) return;
     hint.remove();

@@ -55,7 +55,7 @@ export class Hud {
     // Ziel, Taktik, Boss
     this.obj = el('h-obj', r);
     this.tactic = el('h-tac', r); this.tacticFill = el('f', this.tactic);
-    this.boss = el('h-boss', r); this.bossName = el('nm', this.boss); const bb = el('bar', this.boss); this.bossFill = el('f', bb);
+    this.boss = el('h-boss', r); this.bossName = el('nm', this.boss); const bb = el('bb', this.boss); this.bossFill = el('bf', bb);
     this.banner = el('h-banner', r);
   }
   private set(key: string, v: string | number | boolean, fn: () => void): void { if (this.cache[key] !== v) { this.cache[key] = v; fn(); } }
@@ -137,7 +137,7 @@ export class Hud {
     let boss = null;
     for (const e of w.enemies) if (e.alive && e.boss) { boss = e; break; }
     this.set('boss', boss ? Math.round((boss.hp / boss.maxHp) * 400) + (boss.boss?.id ?? '') : -1, () => {
-      this.boss.style.display = boss ? '' : 'none';
+      this.boss.style.display = boss ? 'block' : 'none';
       if (boss) { this.bossFill.style.width = (boss.hp / boss.maxHp) * 100 + '%'; this.bossName.textContent = t('b.' + boss.boss!.id + '.name'); }
     });
   }

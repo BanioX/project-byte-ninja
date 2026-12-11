@@ -3,6 +3,8 @@
  * Ein Regelwerk je Einsatzart (Wellen, Verfolgung, Zeitrennen, Verteidigung, Schleichen, Boss, Training, Endlos).
  * Rein (kein Phaser): dieselben Regeln laufen im Spiel, im Bot-Test und in der Balance-Simulation.
  */
+import { spawnBoss } from './boss';
+import { bossById } from '../data/bosses';
 import type { World } from './world';
 import type { MissionType, StealthGoal } from './types';
 import type { Marker } from './level';
@@ -121,7 +123,7 @@ export class MissionRules {
       }
       case 'boss': {
         const c = L.markersOf('center')[0] ?? { x: L.sx, y: L.sy - 80 };
-        const b = w.spawnEnemy(s.boss ?? 'golem', c.x, c.y - 40, { spawnT: 1.2 });
+        const b = (s.boss && bossById(s.boss) ? spawnBoss(w, s.boss, c.x, c.y - 40) : null) ?? w.spawnEnemy(s.boss ?? 'golem', c.x, c.y - 40, { spawnT: 1.2 });
         if (b) { this.bossId = b.idx; b.alert = 2; }
         this.need = 1;
         break;

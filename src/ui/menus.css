@@ -250,3 +250,21 @@ body.kbnav :focus { outline: 2px solid var(--yellow) !important; outline-offset:
   .bar { padding-bottom: 4px; margin-bottom: 6px; } .bar h1 { font-size: 16px; }
   .title-screen { gap: 20px; }
 }
+
+/* ---------------------------------------------------------------- Abspann */
+.credits-screen { align-items: center; background: radial-gradient(ellipse at 50% 100%, #0c1433 0%, #05060c 70%); }
+.credits-screen .cr-view { flex: 1; width: 100%; overflow-y: auto; scrollbar-width: none; mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%); }
+.credits-screen .cr-view::-webkit-scrollbar { display: none; }
+.cr-roll { display: flex; flex-direction: column; align-items: center; gap: 44px; padding: 55vh 16px 70vh; text-align: center; max-width: 720px; margin: 0 auto; }
+.cr-roll .logo { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.cr-roll .logo small { color: var(--yellow); letter-spacing: .5em; font-size: 13px; }
+.cr-roll .logo b { font-size: clamp(34px, 7vw, 72px); letter-spacing: .08em; text-shadow: 0 0 6px var(--cyan), 0 0 24px var(--cyanD); }
+.cr-roll .logo i { font-style: normal; color: var(--steel); letter-spacing: .6em; font-size: 11px; margin-top: 8px; }
+.cr-end small, .cr-block small { display: block; color: var(--yellow); letter-spacing: .4em; text-transform: uppercase; font-size: 12px; margin-bottom: 10px; }
+.cr-end b { display: block; font-size: clamp(26px, 5vw, 44px); color: var(--white); text-shadow: 0 0 12px var(--echo); margin-bottom: 12px; }
+.cr-end p { color: var(--steel); line-height: 1.6; }
+.cr-block p { margin: 6px 0; line-height: 1.5; }
+.cr-faces { display: flex; gap: 14px; }
+.cr-faces img { width: 64px; height: 64px; image-rendering: pixelated; border: 1px solid var(--cyanD); background: #05060c; }
+.cr-last { color: var(--cyan); font-size: 15px; }
+.credits-screen .cr-back { position: absolute; top: auto; left: auto; right: calc(14px + var(--sar)); bottom: calc(12px + var(--sab)); }

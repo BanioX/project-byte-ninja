@@ -170,7 +170,11 @@ export type AffixId = 'fast' | 'armored' | 'copying' | 'exploding' | 'shielded' 
 export type BossAttackKind =
   | 'sweep' | 'ring' | 'spiral' | 'aimed' | 'charge' | 'slam' | 'summon' | 'beam' | 'mines' | 'teleport' | 'rain'
   | 'mirrorDash' | 'cars' | 'grab' | 'nova' | 'laserGrid' | 'copyBurst' | 'shieldUp';
-export interface BossAttack { kind: BossAttackKind; windup: number; n?: number; dmg: number; r?: number; speed?: number; summon?: string; }
+export interface BossAttack {
+  kind: BossAttackKind; windup: number; n?: number; dmg: number; r?: number; speed?: number; summon?: string;
+  /** Danach verwundbar (Sekunden ohne Panzerung) */
+  expose?: number;
+}
 export interface BossPhase { below: number; speed: number; attacks: BossAttack[]; pause: number; line?: string; }
 export interface BossDef {
   id: string;
@@ -184,8 +188,12 @@ export interface BossDef {
   credits: number;
   frags: number;
   music: 'boss' | 'final';
-  /** Schwachstelle: z. B. nur nach Betäubung, Kern frei */
+  /** Grundpanzerung (Schaden × (1 − armor)); verwundbar nach bestimmten Angriffen */
   armor: number;
+  /** Bevorzugter Abstand zu Byte (0 = steht still) */
+  range: number;
+  /** Darstellung als Figur (statt Stack) */
+  humanoid?: boolean;
 }
 
 export type MissionType = 'waves' | 'chase' | 'race' | 'defense' | 'stealth' | 'boss' | 'training' | 'endless';

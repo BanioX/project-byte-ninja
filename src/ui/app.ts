@@ -12,6 +12,7 @@ import type { Track } from '../audio/api';
 import { runConfigFor } from '../game/mission';
 import type { RunScene } from '../game/run';
 import { nav, type NavScope } from './nav';
+import { closeRadio } from './radio';
 import { h, toast } from './dom';
 import { t } from '../i18n';
 import { titleScreen } from './screens/title';
@@ -39,6 +40,7 @@ export class App {
   // ---------------------------------------------------------------- Bildschirme
   /** Bildschirm wechseln: altes Element raus, neues rein, Fokus-Bereich setzen */
   show(el: HTMLElement, scope: Omit<NavScope, 'root'> = {}, music?: Track): void {
+    closeRadio();
     this.screen?.remove();
     this.screen = el;
     el.classList.add('screen');
@@ -82,6 +84,7 @@ export class App {
   // ---------------------------------------------------------------- Einsatz
   play(m: MissionDef, opts: { bot?: boolean } = {}): void {
     const s = this.save!;
+    closeRadio();
     this.screen?.remove(); this.screen = null;
     nav.clear();
     document.body.classList.add('inrun');

@@ -5,19 +5,31 @@
 import type { App } from '../app';
 import type { MissionDef } from '../../core/types';
 import type { Report, RunResult } from '../../core/campaign';
-import { h, fmtTime, fmtNum } from '../dom';
+import { h, fmtTime, fmtNum, toast } from '../dom';
 import { glyph } from '../glyphs';
 import { t } from '../../i18n';
 import { audio } from '../../audio/audio';
 import { topBar, missionName, challengeText } from './common';
 import { radio } from '../radio';
-import { hasScene } from '../../data/story';
+import { hasScene, CHOICE } from '../../data/story';
+import { chooseEnding } from '../../core/campaign';
+import { creditsScreen } from './credits';
 
 export function resultsScreen(app: App, m: MissionDef, r: RunResult, rep: Report): void {
   const s = app.save!;
   const cont = () => {
     const post = r.win && m.post && hasScene(m.post) && !s.flags['seen_' + m.post] ? m.post : '';
     const after = () => {
+      if (r.win && m.choice === 'ending') {
+        radio(app, 'choice.prompt', (c) => {
+          const id = (CHOICE.find((x) => x.id === c) ?? CHOICE[1]).id as 'delete' | 'coexist' | 'cage';
+          const ach = chooseEnding(s, id);
+          app.persist();
+          for (const a of ach) toast(t('ui.achievement', { n: t('a.' + a + '.name') }), 'gold');
+          radio(app, 'ending.' + id, () => creditsScreen(app, id, () => app.hub('trophies')));
+        }, CHOICE.map((x) => ({ id: x.id, label: t('st.choice.' + x.id) })));
+        return;
+      }
       if (rep.liberated.length && hasScene('liberated') && !s.flags.seen_liberated) { s.flags.seen_liberated = 1; app.persist(); radio(app, 'liberated', () => app.map()); return; }
       if (!r.win) { const k = 'death.' + (s.stats.deaths % 3); if (hasScene(k) && s.stats.deaths <= 3) { radio(app, k, () => app.map()); return; } }
       if (m.type === 'endless') { app.hub('training'); return; }

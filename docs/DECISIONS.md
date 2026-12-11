@@ -52,5 +52,21 @@ Alle offenen Punkte der Vorgabe wurden hier entschieden, mit Begründung. Neuest
 | K7 | **Händler nur, solange ein Händler-Bezirk unter 70 % Infektion ist.** Das Angebot (4 Implantate) wechselt nach jedem Einsatz. | Die Karte wirkt auf den Unterschlupf zurück. |
 | K8 | **Symbole und Funk-Porträts aus Code**: 9×9-Pixelsymbole (`src/ui/glyphs.ts`), 24×24-Porträts je Sprecher und Stimmung (`src/ui/portraits.ts`). Katanas und Gegner zeigen im Menü die echten Atlas-Bilder, Katanas drehend. | Keine fremden Assets; einheitlicher Pixel-Look. |
 | K9 | **Funksprüche laufen über `radio()`**: Text erscheint Zeichen für Zeichen, Piep-Stimme je Sprecher, Überspringen jederzeit. Vor- und Nachgespräche erscheinen nur beim ersten Mal (`flags.seen_*`). | Story ohne Wiederholungen beim erneuten Spielen. |
-| K10 | **Wächter ohne eigene Daten fallen vorerst auf den Schrottkoloss zurück**, bis Meilenstein 7 die 8 Bosse mit Phasen bringt. | Jeder Meilenstein bleibt spielbar. |
+| K10 | **Wächter ohne eigene Daten fallen auf den Schrottkoloss zurück.** Seit Meilenstein 7 haben alle 8 Wächter eigene Daten; der Rückfall bleibt nur als Absicherung für Modder. | Jeder Meilenstein bleibt spielbar. |
 | K11 | **„Oma Pixel“ heißt auf Englisch „Granny Pixel“.** | Die Vorgabe nannte keinen englischen Namen; so bleibt der warme Ton. |
+
+## Wächter, Ende und Endlos-Netz (Meilenstein 7)
+
+| # | Entscheidung | Warum |
+|---|---|---|
+| B1 | **Wächter sind Daten** (`src/data/bosses.ts`): je 3 Phasen mit Lebensschwelle, Tempo, Pause und Angriffsliste. Die Logik (`src/core/boss.ts`) kennt 18 Angriffsarten (Klaue, Minen, Container-Regen, Autos, Rammen, Strahl, Drehstrahl, Lasergitter, Nova, Ring, Spirale, gezielte Schüsse, Rufen, Kopien, Relais-Schild, Teleport, Spiegel-Dash, Stampfer). | Neue Wächter entstehen ohne neuen Code; die Angriffe lassen sich frei kombinieren. |
+| B2 | **Jeder Angriff wird angekündigt** (rote Warnfläche: Kreis, Linie, Bogen), Schaden kommt erst nach der Ankündigung. | Fair und lesbar auch bei vielen Effekten; perfektes Ausweichen bleibt planbar. |
+| B3 | **Wächter haben Rüstung (Schaden stark gesenkt) und Lücken**: Nach bestimmten Angriffen (Klaue, Stampfer, Rammen gegen die Wand, Spiegel-Dash) ist die Rüstung für 1–2 s weg. Banner „Lücke!“. | Belohnt Lesen und Kontern statt Dauerangriff – die Mischung aus Kampf und Taktik, die die Vorgabe für Boss-Einsätze verlangt. |
+| B4 | **Relais-Schild** (Turmwächter, Vorstandsmech, ECHO-Kern): Wächter ruft 2–3 Relais, solange eines steht, ist er fast unverwundbar. Fallen alle, liegt er 2,5–3 s offen. | Bringt Zielwahl und Bewegung in den Kampf; nutzt vorhandene Gegner. |
+| B5 | **Phasenwechsel ohne Überspringen**: Der Schaden stoppt an der Schwelle, der Wächter ist 1,6 s unverwundbar, stößt Byte weg, das Banner nennt die neue Phase. Tod nur über die letzte Phase, mit Zeitlupe und Explosion; alle übrigen Kopien sterben mit. | Jede Phase wird gesehen, auch mit starken Klingen; klares Ende. |
+| B6 | **Wächter sind immun gegen Hacken, Ausschalten und Hinrichtung**, Statuseffekte wirken verkürzt. | Sonst ließen sie sich mit einem Gadget überspringen. |
+| B7 | **Endentscheidung nach dem letzten Wächter** als Funkspruch mit drei Antworten (Stille, Zwei Stimmen, Goldener Käfig). Jede Wahl schaltet ihren Erfolg frei; der letzte Einsatz kann wiederholt werden, um die anderen Enden zu sehen. Danach Abspann, dann Unterschlupf mit „Neues Spiel+“. | Drei Enden ohne dreifache Kampagne; Wiederspielwert. |
+| B8 | **Neues Spiel+ fragt einmal nach** (zweiter Klick bestätigt). Ausrüstung, Stufe, Talente und Erfolge bleiben, Einsätze, Stadt und Schlüssel beginnen neu, Gegner werden stärker. | Der Schritt ist nicht umkehrbar. |
+| B9 | **Endlos-Netz nutzt die Gegnermischung des erreichten Akts** (Akt + 1 in der Wellenstärke), Wellen wiederholen sich und wachsen jede Minute um 15 %. Bestenliste nach Welle und Ausschaltungen. | Immer neu, wächst mit dem Fortschritt der Kampagne. |
+| B10 | **Abspann aus Code** mit Porträts, gewähltem Ende und Credits, auch vom Titel aus erreichbar. Er nennt ehrlich, wie das Spiel entstand („Entwickelt mit Claude Code“, Grafik und Klang aus Code). | Transparenz; keine fremden Namen. |
+| B11 | **Ein Bildschirmwechsel schließt einen offenen Funkspruch.** | Kein Funkspruch bleibt über einem anderen Bildschirm hängen. |

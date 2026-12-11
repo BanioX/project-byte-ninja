@@ -87,8 +87,8 @@ body.noscan #fx-scan { display: none; }
 .h-tac.on::after { content: 'TAKTIK ' attr(data-plan); position: absolute; left: 50%; top: -22px; transform: translateX(-50%); font-size: 12px; letter-spacing: .3em; color: var(--cyan); white-space: nowrap; }
 .h-boss { position: absolute; left: 50%; top: calc(44px + var(--sat)); transform: translateX(-50%); width: min(560px, 60vw); display: none; }
 .h-boss .nm { text-align: center; font-size: 13px; letter-spacing: .3em; color: var(--echo); text-shadow: 0 0 8px var(--echo); margin-bottom: 4px; text-transform: uppercase; }
-.h-boss .bar { height: 8px; background: rgba(5,6,12,.8); border: 1px solid var(--echo); }
-.h-boss .bar .f { height: 100%; background: linear-gradient(to bottom, #ff7aa0, var(--echo)); transition: width .1s; }
+.h-boss .bb { height: 8px; background: rgba(5,6,12,.8); border: 1px solid var(--echo); }
+.h-boss .bb .bf { height: 100%; background: linear-gradient(to bottom, #ff7aa0, var(--echo)); transition: width .1s; }
 .h-banner { position: absolute; left: 0; right: 0; top: 34%; text-align: center; opacity: 0; transform: scale(1.4); transition: opacity .15s, transform .15s; pointer-events: none; }
 .h-banner.on { opacity: 1; transform: none; }
 .h-banner b { display: block; font-size: clamp(28px, 6vw, 56px); letter-spacing: .12em; text-transform: uppercase; color: var(--white); text-shadow: 0 0 12px var(--cyan), 3px 0 0 rgba(255,47,110,.5), -3px 0 0 rgba(63,240,255,.5); }

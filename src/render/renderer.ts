@@ -38,7 +38,7 @@ export const renderSettingsFrom = (s: { shake: number; bloom: boolean; calm: boo
 const DEPTH_GROUND = -1e7, DEPTH_DECAL = -4e5, DEPTH_LIGHT = -3e5, DEPTH_RAIN = 4e6, DEPTH_TEXT = 5e6;
 
 interface Slash { on: boolean; x: number; y: number; z: number; a: number; r: number; arc: number; side: number; kind: number; t: number; life: number; color: number; core: number; w: number; }
-interface Bolt { on: boolean; x1: number; y1: number; z1: number; x2: number; y2: number; z2: number; t: number; life: number; color: number; w: number; seed: number; }
+interface Bolt { on: boolean; x1: number; y1: number; z1: number; x2: number; y2: number; z2: number; t: number; life: number; color: number; w: number; seed: number; beam?: boolean; }
 interface DynLight { x: number; y: number; r: number; color: number; t: number; life: number; }
 interface DmgText { tx: Phaser.GameObjects.Text; x: number; y: number; z: number; vz: number; t: number; on: boolean; }
 
@@ -46,6 +46,7 @@ export class Renderer {
   readonly view = new View();
   settings: RenderSettings;
   rot = 0;
+  private beamSfxT = 0;
   rotTarget = 0;
   camX = 0; camY = 0;
   baseZoom = 2;
@@ -378,7 +379,17 @@ export class Renderer {
         for (let i = 0; i < 6; i++) { const a = Math.random() * TAU; this.parts.spawn({ x: e.x, y: e.y, z: 8, vx: Math.cos(a) * 90, vy: Math.sin(a) * 90, life: 0.22, frame: 'fx/spark', color: e.c || 0xffffff, orient: 1 }); }
         break;
       case 'chain': this.addBolt(e.x, e.y, e.z || 10, e.x2, e.y2, e.z || 10, e.c || kcol, 0.2, 1.5); if (e.k !== 'hack') this.onSfx('chain', { vol: 0.6, pan: this.pan(e.x, e.y) }); break;
+      case 'boss':
+        // Auftritt (v=0) oder Zusammenbruch (v=1) eines Wächters
+        if (e.v === 1) { this.ring(e.x, e.y, 3, P.echo, 1.2); this.ring(e.x, e.y, 2, 0xffffff, 0.8); this.flash(0xffffff, calm ? 0.08 : 0.35); this.onSfx('bossDie'); this.onRumble(1, 600); this.aberrate(1); }
+        else { this.ring(e.x, e.y, 2.5, P.echo, 0.9); this.onSfx('boss'); this.onRumble(0.6, 300); }
+        break;
+      case 'phase':
+        this.ring(e.x, e.y, 2.2, P.echo, 0.6); this.ring(e.x, e.y, 1.4, 0xffffff, 0.4);
+        this.flash(P.echo, calm ? 0.05 : 0.2); this.aberrate(0.8); this.onSfx('bossPhase'); this.onRumble(0.9, 250);
+        break;
       case 'beam':
+        if (e.k === 'boss') { this.addBolt(e.x, e.y, (e.z || 0) + 6, e.x2, e.y2, 6, e.c || P.echo, 1 / 40, 7, true); if (this.t - this.beamSfxT > 0.25) { this.beamSfxT = this.t; this.onSfx('laser', { pan: this.pan(e.x, e.y), vol: 0.6 }); } break; }
         if (e.k === 'bolt') { this.addBolt(e.x2, e.y2, 200, e.x2, e.y2, 0, e.c || 0xffd84a, 0.25, 3); this.addLight(e.x2, e.y2, 110, e.c || 0xffd84a, 0.2); this.onSfx('skillThunder', { pan: this.pan(e.x2, e.y2) }); this.flash(0xffffff, calm ? 0.04 : 0.12); }
         else { this.addBolt(e.x, e.y, (e.z || 0) + 8, e.x2, e.y2, 8, e.c || P.red, 0.18, 2.5); this.onSfx('laser', { pan: this.pan(e.x, e.y) }); }
         break;
@@ -475,10 +486,10 @@ export class Renderer {
     for (const q of this.slashes) if (!q.on) { s = q; break; }
     Object.assign(s, { on: true, x, y, z, a, r, arc, side, kind, t: 0, life, color, core, w: kind === 1 ? 1.5 : 1 });
   }
-  addBolt(x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, color: number, life: number, w = 1): void {
+  addBolt(x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, color: number, life: number, w = 1, beam = false): void {
     let b = this.bolts[0];
     for (const q of this.bolts) if (!q.on) { b = q; break; }
-    Object.assign(b, { on: true, x1, y1, z1, x2, y2, z2, color, life, t: 0, w, seed: Math.random() * 1000 });
+    Object.assign(b, { on: true, x1, y1, z1, x2, y2, z2, color, life, t: 0, w, seed: Math.random() * 1000, beam });
   }
   addLight(x: number, y: number, r: number, color: number, life: number): void {
     let d = this.dyn[0];
@@ -929,6 +940,15 @@ export class Renderer {
     if (b.t >= b.life) { b.on = false; return; }
     const v = this.view;
     const x1 = v.vx(b.x1, b.y1), y1 = v.vy(b.x1, b.y1) - b.z1, x2 = v.vx(b.x2, b.y2), y2 = v.vy(b.x2, b.y2) - b.z2;
+    if (b.beam) {
+      // gerader Laserstrahl: Glühen, Farbe, weißer Kern, dazu ein feines Zittern
+      const flick = 0.85 + Math.random() * 0.15;
+      g.lineStyle(b.w * 2.6, b.color, 0.22 * flick); g.lineBetween(x1, y1, x2, y2);
+      g.lineStyle(b.w, b.color, 0.85 * flick); g.lineBetween(x1, y1, x2, y2);
+      g.lineStyle(Math.max(1.5, b.w * 0.35), 0xffffff, flick); g.lineBetween(x1, y1, x2, y2);
+      if (Math.random() < 0.35) this.jag(g, x1, y1, x2, y2, 0xffffff, 0.8, 12);
+      return;
+    }
     const a = 1 - b.t / b.life;
     const segs = Math.max(3, Math.min(10, Math.round(Math.hypot(x2 - x1, y2 - y1) / 10)));
     if (Math.random() < 0.8) {

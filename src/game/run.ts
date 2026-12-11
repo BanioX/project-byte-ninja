@@ -132,6 +132,10 @@ export class RunScene extends Phaser.Scene {
     if (k === 'wave') this.hud.showBanner(t('run.wave', { n: v }), this.director ? `${v} / ${this.director.total}` : '', 1400);
     else if (k === 'tacticOn') this.hud.showBanner(t('run.tactic'), t('run.tacticHint'), 900);
     else if (k === 'relayCut') this.hud.showBanner(t('run.relay'), '', 1000);
+    else if (k === 'bossPhase') { const b = this.world.enemies.find((e) => e.alive && e.boss); if (b) this.hud.showBanner(t('b.' + b.boss!.id + '.name'), t('b.' + b.boss!.id + '.p' + v), 1800); }
+    else if (k === 'bossOpen') this.hud.showBanner('', t('run.bossOpen'), 700);
+    else if (k === 'bossShield') this.hud.showBanner('', t('run.bossShield'), 1400);
+    else if (k === 'bossShieldDown') this.hud.showBanner('', t('run.bossShieldDown'), 1200);
   }
 
   /** Logik schneller laufen lassen (Tests): s Sekunden sofort simulieren */
