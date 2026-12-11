@@ -511,18 +511,21 @@ function finishCopy(w: World, e: Enemy): void {
 }
 
 export function onEnemyKilled(w: World, e: Enemy): void {
-  if (e.def.splitInto && w.alive < w.maxEnemies + 10) {
-    for (let k = 0; k < e.def.splitInto.n; k++) {
-      const a = (k / e.def.splitInto.n) * TAU;
-      const c = w.spawnEnemy(e.def.splitInto.id, e.x + Math.cos(a) * 8, e.y + Math.sin(a) * 8, { spawnT: 0.15 });
+  // Werte zuerst sichern: neue Gegner können den freien Platz von e sofort wiederverwenden
+  const { x, y } = e, def = e.def, exploding = e.affixes.includes('exploding');
+  if (def.ai === 'relay') w.fx.emit('text', x, y, 0, 0, 'relayCut');
+  if (exploding) {
+    const t = w.area('blast', x, y, 34, 0.7, 14, 0);
+    if (t) t.a = 0.7;
+  }
+  const split = def.splitInto;
+  if (split && w.alive < w.maxEnemies + 10) {
+    for (let k = 0; k < split.n; k++) {
+      const a = (k / split.n) * TAU;
+      const c = w.spawnEnemy(split.id, x + Math.cos(a) * 8, y + Math.sin(a) * 8, { spawnT: 0.15 });
       if (c) { c.vx = Math.cos(a) * 120; c.vy = Math.sin(a) * 120; c.alert = 2; }
     }
   }
-  if (e.affixes.includes('exploding')) {
-    const t = w.area('blast', e.x, e.y, 34, 0.7, 14, 0);
-    if (t) t.a = 0.7;
-  }
-  if (e.def.ai === 'relay') w.fx.emit('text', e.x, e.y, 0, 0, 'relayCut');
 }
 
 /** Zufälliger Gegner für Wellen aus einer Mischung */

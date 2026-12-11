@@ -109,6 +109,7 @@ export class App {
       touch: this.settings.touch,
       showFps: this.settings.showFps,
       prompts: this.settings.prompts,
+      hints: s.stats.missions < 4 || (m.type === 'stealth' && !s.flags.hint_stealth),
       onEnd: (r) => this.endRun(m, r, (performance.now() - started) / 1000),
     });
     this.game.scene.start('run', cfg);
@@ -123,6 +124,7 @@ export class App {
     document.body.classList.remove('inrun');
     const s = this.save!;
     if (m.type === 'training') { this.hub('training'); return; }
+    if (m.type === 'stealth') s.flags.hint_stealth = 1;
     const rep = finishMission(s, m, r);
     if (r.win) addScore(s, m.id.startsWith('op_') ? 'ops' : m.id, r.score, r.rank, r.time);
     if (m.type === 'endless') addScore(s, 'endless', r.wave * 1000 + r.kills, r.rank, r.time);

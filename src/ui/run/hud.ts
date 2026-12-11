@@ -27,6 +27,7 @@ export class Hud {
   private lagHp = 1;
   private bannerT = 0;
   colorblind = false;
+  private hint: HTMLElement; private hintT = 0;
   /** Tastenbelegung für die Hinweise */
   keys: Record<string, string[]> = DEFAULT_KEYS;
   device: Device = 'kb';
@@ -60,6 +61,7 @@ export class Hud {
     this.tactic = el('h-tac', r); this.tacticFill = el('f', this.tactic);
     this.boss = el('h-boss', r); this.bossName = el('nm', this.boss); const bb = el('bb', this.boss); this.bossFill = el('bf', bb);
     this.banner = el('h-banner', r);
+    this.hint = el('h-hint', r);
   }
   private set(key: string, v: string | number | boolean, fn: () => void): void { if (this.cache[key] !== v) { this.cache[key] = v; fn(); } }
   showBanner(text: string, sub = '', ms = 1600): void {
@@ -67,12 +69,19 @@ export class Hud {
     this.banner.classList.remove('on'); void this.banner.offsetWidth; this.banner.classList.add('on');
     this.bannerT = performance.now() + ms;
   }
+  /** Steuerungshinweis unten in der Mitte (erste Einsätze) */
+  showHint(text: string, ms = 6000): void {
+    this.hint.textContent = text;
+    this.hint.classList.add('on');
+    this.hintT = performance.now() + ms;
+  }
   setObjective(text: string): void { this.set('obj', text, () => { this.obj.textContent = text; this.obj.style.display = text ? '' : 'none'; }); }
 
   update(w: World, dt: number): void {
     const p = w.player;
     // Echtzeit statt Spielzeit: das Banner verschwindet auch bei Zeitlupe oder niedriger Bildrate pünktlich
     if (this.bannerT > 0 && performance.now() >= this.bannerT) { this.bannerT = 0; this.banner.classList.remove('on'); }
+    if (this.hintT > 0 && performance.now() >= this.hintT) { this.hintT = 0; this.hint.classList.remove('on'); }
     // Leben
     const hp = Math.max(0, p.hp / p.maxHp);
     this.lagHp = this.lagHp > hp ? Math.max(hp, this.lagHp - dt * 0.6) : hp;
@@ -144,11 +153,18 @@ export class Hud {
       if (boss) { this.bossFill.style.width = (boss.hp / boss.maxHp) * 100 + '%'; this.bossName.textContent = t('b.' + boss.boss!.id + '.name'); }
     });
   }
+  /** Bewegung als Kurztext: WASD, Pfeile oder die belegten Tasten */
+  moveName(): string {
+    if (this.device === 'pad') return t('hint.stick');
+    const k = ['up', 'left', 'down', 'right'].map((a) => this.keys[a]?.[0] ?? '');
+    if (k.join() === 'KeyW,KeyA,KeyS,KeyD') return 'WASD';
+    return k.map((c) => keyLabel(c)).join('');
+  }
   keyName(a: string): string {
     if (this.device === 'pad') return ({ skill1: 'LB', skill2: 'RB', ult: 'L3', gadget1: 'LT', gadget2: 'RT', swap: 'R3', dash: 'A', attack: 'X', launcher: 'Y', slam: 'B', tactic: '▲', interact: '▼' } as Record<string, string>)[a] ?? a;
     if (this.device === 'touch') return '';
     const c = this.keys[a]?.[0] ?? '';
-    return c.startsWith('Mouse') ? t('key.' + c) : keyLabel(c);
+    return c.startsWith('Mouse') || c === 'Space' ? t('key.' + c) : keyLabel(c);
   }
   destroy(): void { this.root.remove(); }
 }

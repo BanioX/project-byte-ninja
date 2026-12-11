@@ -48,3 +48,14 @@ describe('Gadgets: jedes wirkt auf jeder Stufe', () => {
     });
   }
 });
+
+describe('Zerfallen', () => {
+  it('Splitter zerfällt in Scherben, auch wenn sein Platz sofort neu vergeben wird', async () => {
+    const { mkWorld } = await import('./helpers');
+    const w = mkWorld();
+    const e = w.spawnEnemy('splitter', w.player.x + 60, w.player.y, { spawnT: 0 })!;
+    w.killEnemy(e, 0);
+    const shards = w.enemies.filter((x) => x.alive && x.def.id === 'shard').length;
+    expect(shards).toBe(3);
+  });
+});

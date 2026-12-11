@@ -54,7 +54,7 @@ export function settingsScreen(app: App, back?: () => void): void {
   const pct = (v: number) => Math.round(v * 100) + ' %';
 
   // ---------------------------------------------------------------- Tastenbelegung
-  const keyName = (c: string) => (c.startsWith('Mouse') ? t('key.' + c) : keyLabel(c));
+  const keyName = (c: string) => (c.startsWith('Mouse') || c === 'Space' ? t('key.' + c) : keyLabel(c));
   let waiting: { a: Action; i: number } | null = null;
   function stopCapture(cancel = false): void {
     if (!capture) return;

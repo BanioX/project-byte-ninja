@@ -51,6 +51,8 @@ export interface RunConfig {
   showFps?: boolean;
   /** Tastenhinweise erzwingen */
   prompts?: 'auto' | Device;
+  /** Steuerungshinweise (erste Einsätze) */
+  hints?: boolean;
   /** Ende melden (gewonnen/verloren) */
   onEnd?: (r: RunResult) => void;
 }
@@ -81,7 +83,7 @@ export class RunScene extends Phaser.Scene {
   onPause: (() => void) | null = null;
   constructor() { super('run'); }
 
-  init(cfg: RunConfig): void { this.cfg = cfg; this.ended = false; this.endAt = -1; this.endResult = null; this.acc = 0; this.paused = false; }
+  init(cfg: RunConfig): void { this.hintsShown = new Set(); this.hintNext = 0; this.cfg = cfg; this.ended = false; this.endAt = -1; this.endResult = null; this.acc = 0; this.paused = false; }
 
   create(): void {
     const cfg = this.cfg;
@@ -221,12 +223,39 @@ export class RunScene extends Phaser.Scene {
     touch.setUltReady(this.world.player.ult >= 100);
     // Musik folgt dem Kampf
     const w = this.world;
+    if (this.cfg.hints) this.updateHints(w);
     audio.setIntensity(Math.min(1, w.alive / 40 + (w.player.combo > 10 ? 0.2 : 0)));
     audio.setRank(w.player.rank);
     audio.setOverclock(w.player.overclock > 0);
     if (w.mode === 'stealth') audio.setAlarm(w.alarm > 0 ? 2 : w.enemies.some((e) => e.alive && e.detect > 0.15) ? 1 : 0);
     if (this.debugEl) this.debugEl.textContent = `FPS ${this.fps.toFixed(0)}  Gegner ${w.alive}  Partikel ${this.rend.parts.alive}  Geschosse ${w.projs.filter((q) => q.alive).length}  Zeit ${w.time.toFixed(1)}  Welle ${(this.director?.wave ?? 0) + 1}`;
   }
+  // ---------------------------------------------------------------- Steuerungshinweise
+  private hintsShown = new Set<string>();
+  private hintNext = 0;
+  private updateHints(w: World): void {
+    if (w.time < this.hintNext || this.ended) return;
+    const p = w.player, hud = this.hud, touchDev = hud.device === 'touch';
+    const k = (a: string) => hud.keyName(a);
+    const list: [string, () => boolean, () => string][] = [
+      ['move', () => w.time > 1, () => touchDev ? t('hint.move.touch') : t('hint.move', { m: hud.moveName(), a: k('attack') })],
+      ['dash', () => w.time > 8, () => touchDev ? t('hint.dash.touch') : t('hint.dash', { d: k('dash') })],
+      ['copy', () => w.enemies.some((e) => e.alive && e.state === 'copying'), () => t('hint.copy')],
+      ['air', () => p.kills >= 6, () => touchDev ? t('hint.air.touch') : t('hint.air', { l: k('launcher'), s: k('slam') })],
+      ['skills', () => w.time > 26 || p.kills >= 14, () => touchDev ? t('hint.skills.touch') : t('hint.skills', { a: k('skill1'), b: k('skill2'), u: k('ult') })],
+      ['swap', () => p.katanas.length > 1 && w.time > 42, () => touchDev ? t('hint.swap.touch') : t('hint.swap', { s: k('swap') })],
+      ['gadget', () => w.time > 58 && p.gadgets.length > 0, () => touchDev ? t('hint.gadget.touch') : t('hint.gadget', { g: k('gadget1') })],
+      ['tactic', () => w.mode === 'stealth' && w.time > 4, () => touchDev ? t('hint.tactic.touch') : t('hint.tactic', { t: k('tactic'), i: k('interact') })],
+    ];
+    for (const [id, cond, text] of list) {
+      if (this.hintsShown.has(id) || !cond()) continue;
+      this.hintsShown.add(id);
+      hud.showHint(text(), 6500);
+      this.hintNext = w.time + 7;
+      return;
+    }
+  }
+
   toggleDebug(): void {
     if (this.debugEl) { this.debugEl.remove(); this.debugEl = null; return; }
     this.debugEl = document.createElement('div'); this.debugEl.className = 'debug';

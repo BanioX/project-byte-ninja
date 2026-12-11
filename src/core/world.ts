@@ -409,8 +409,8 @@ export class World {
     }
     if (this.rng.chance(e.elite ? 0.6 : e.def.xp >= 20 ? 0.35 : 0.04)) this.drop('frag', e.x, e.y, e.elite ? 3 : 1);
     if (this.rng.chance(0.035)) this.drop('hp', e.x, e.y, 14);
-    onEnemyKilled(this, e);
     this.onKill?.(e);
+    onEnemyKilled(this, e); // zuletzt: kann den Platz von e neu vergeben
   }
 
   /** Gegner trifft Byte (oder Trugbild schluckt den Angriff). Liefert true, wenn getroffen. */

@@ -84,3 +84,12 @@ Alle offenen Punkte der Vorgabe wurden hier entschieden, mit Begründung. Neuest
 | E7 | **Sprache „Automatisch“ folgt der Browsersprache** (Deutsch bei `de*`, sonst Englisch). Ein Sprachwechsel zeichnet den Bildschirm darunter neu. | Sinnvoller Start ohne Frage. |
 | E8 | **Anziehungsmodus**: Nach 12 s ohne Eingabe auf dem Titel spielt der Bot einen zufälligen Bezirk mit zufälligen Klingen im Hintergrund (Geräusche leiser, Anzeige aus). Die erste Eingabe beendet nur die Demo, alle 75 s wechselt sie. | Zeigt das Spiel ohne Video-Datei; dieselbe Technik nimmt den Trailer auf. |
 | E9 | **Abspann vom Titel erreichbar**, Schwierigkeit für den geladenen Spielstand jederzeit änderbar. | Wie in der Vorgabe; niemand bleibt an einer zu schweren Stelle hängen. |
+
+## Feinschliff und Leistung (Meilenstein 8)
+
+| # | Entscheidung | Warum |
+|---|---|---|
+| P1 | **Steuerungshinweise in den ersten 4 Einsätzen** (und beim ersten Schleich-Einsatz): kurze Zeilen unten in der Mitte, passend zu Gerät und eigener Tastenbelegung, nacheinander nach Situation (Bewegen, Dash, Kopierer, Luftkampf, Fähigkeiten, Wechsel, Gadget, Taktik). | Lernen im Spiel statt Textwand; der Trainingsraum bleibt für Details. |
+| P2 | **Leistungsziel gemessen an der Logik**: 150 Gegner kosten im Schnitt ~1 ms pro Schritt (95 % unter 2,3 ms, Desktop). Ein Mittelklasse-Handy ist etwa 3–4× langsamer, das bleibt im 16-ms-Rahmen von 60 FPS. Partikel sind gedeckelt (1 400), Objekte werden wiederverwendet. | Headless-Browser rendern per Software und taugen nicht für FPS-Messungen; die Logik ist der planbare Teil. |
+| P3 | **Lecktest**: 2 Minuten Stresstest mit Bot ohne Wachstum von Speicher, Szenenobjekten oder DOM. | Vorgabe „keine Lecks“. |
+| P4 | **Werte aus getöteten Gegnern werden vor dem Nachspawnen gesichert.** Gegnerplätze werden sofort wiederverwendet (Pool), sonst überschreibt ein neuer Gegner die Daten des alten mitten in der Auswertung. | Behob einen Absturz beim Zerfallen von Splittern. |
