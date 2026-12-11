@@ -85,7 +85,7 @@ function placeProp(lv: Level, model: string, cx: number, cy: number, rot: number
   for (let y = cy; y < cy + d; y++) for (let x = cx; x < cx + w; x++) if (lv.t(x, y) !== T_FREE) return false;
   if (f[2]) lv.fillT(cx, cy, cx + w - 1, cy + d - 1, f[2]);
   lv.props.push({ model, x: (cx + w / 2) * TILE, y: (cy + d / 2) * TILE, rot, solid: !!f[2], v: rng.int(0, 3) });
-  if (model.startsWith('lamp')) lv.lights.push({ x: (cx + 0.5) * TILE + Math.cos(rot) * 9, y: (cy + 0.5) * TILE + Math.sin(rot) * 9, r: 56, color: model === 'lamp_m' ? 0xff3cc8 : 0x9ff6ff, kind: 'lamp', a: 0, flicker: rng.chance(0.15) ? 0.6 : 0, on: true });
+  if (model.startsWith('lamp')) lv.lights.push({ x: (cx + 0.5) * TILE + Math.cos(rot) * 9, y: (cy + 0.5) * TILE + Math.sin(rot) * 9, r: 74, color: model === 'lamp_m' ? 0xff3cc8 : 0x9ff6ff, kind: 'lamp', a: 0, flicker: rng.chance(0.15) ? 0.6 : 0, on: true });
   if (model.startsWith('holo')) lv.lights.push({ x: (cx + 0.5) * TILE, y: (cy + 0.5) * TILE, r: 44, color: model === 'holo_m' ? 0xff3cc8 : model === 'holo_y' ? 0xffd23f : 0x3ff0ff, kind: 'holo', a: 0, flicker: 0.3, on: true });
   if (model.startsWith('vending') || model.startsWith('stall') || model === 'terminal' || model === 'node') lv.lights.push({ x: (cx + 0.5) * TILE, y: (cy + 0.5) * TILE, r: 26, color: model.endsWith('_m') ? 0xff3cc8 : model === 'node' ? 0xff2f6e : 0x3ff0ff, kind: 'sign', a: 0, flicker: 0, on: true });
   return true;

@@ -12,6 +12,8 @@ import { TAU, clamp, damp } from '../core/math';
 import { KATANAS } from '../data/katanas';
 import { BLADE_COLORS, BLADE_CORE, P } from '../art/palette';
 import { AFFIXES } from '../data/enemies';
+import { lookOf } from './theme';
+import { addChroma, type Chroma } from './chroma';
 import { View } from './view';
 import { ATLAS, figFrame, stackFrame, animLen, hasFig, ptsOf, getMeta } from './meta';
 import { Particles, Debris, DEPTH_GLOW } from './particles';
@@ -23,11 +25,13 @@ export interface RenderSettings {
   bloom: boolean;
   /** Weniger Blitze (Barrierefreiheit) */
   calm: boolean;
+  /** Chromatische Aberration bei Treffern */
+  chroma: boolean;
   dmgNumbers: boolean;
   rain: boolean;
   lights: boolean;
 }
-export const defaultRenderSettings = (): RenderSettings => ({ shake: 1, bloom: true, calm: false, dmgNumbers: true, rain: true, lights: true });
+export const defaultRenderSettings = (): RenderSettings => ({ shake: 1, bloom: true, calm: false, chroma: true, dmgNumbers: true, rain: true, lights: true });
 
 const DEPTH_GROUND = -1e7, DEPTH_DECAL = -4e5, DEPTH_LIGHT = -3e5, DEPTH_RAIN = 4e6, DEPTH_TEXT = 5e6;
 
@@ -63,6 +67,10 @@ export class Renderer {
   private pImg!: Phaser.GameObjects.Image;
   private pSil!: Phaser.GameObjects.Image;
   private pShadow!: Phaser.GameObjects.Image;
+  /** Leuchtring unter Byte: macht ihn im Gewühl sofort auffindbar */
+  private pRing!: Phaser.GameObjects.Image;
+  private glowTex: Phaser.Textures.DynamicTexture | null = null;
+  private glowImg: Phaser.GameObjects.Image | null = null;
   private pPhase = 0;
   private gImg: Phaser.GameObjects.Image[] = [];
   private prImg: Phaser.GameObjects.Image[] = [];
@@ -114,6 +122,7 @@ export class Renderer {
       this.eOver.push(scene.add.image(0, 0, ATLAS, 'fx/px').setVisible(false).setBlendMode(Phaser.BlendModes.ADD));
     }
     this.pShadow = scene.add.image(0, 0, ATLAS, 'fx/shadow').setDepth(DEPTH_DECAL + 1);
+    this.pRing = scene.add.image(0, 0, ATLAS, 'fx/ringS').setDepth(DEPTH_DECAL + 2).setTint(P.cyan).setBlendMode(Phaser.BlendModes.ADD);
     this.pImg = scene.add.image(0, 0, ATLAS, figFrame('byte', 'idle', 0, 0));
     this.pSil = scene.add.image(0, 0, ATLAS, figFrame('byte', 'idle', 0, 0)).setTint(0x3ff0ff).setTintMode(Phaser.TintModes.FILL).setAlpha(0.45).setDepth(DEPTH_GLOW - 10).setVisible(false);
     for (let i = 0; i < world.ghosts.length; i++) this.gImg.push(scene.add.image(0, 0, ATLAS, 'fx/px').setVisible(false).setBlendMode(Phaser.BlendModes.ADD));
@@ -137,6 +146,10 @@ export class Renderer {
       if (scene.textures.exists(key)) scene.textures.remove(key);
       this.lightTex = scene.textures.addDynamicTexture(key, 400, 240);
       this.lightImg = scene.add.image(0, 0, key).setBlendMode(Phaser.BlendModes.MULTIPLY).setDepth(DEPTH_LIGHT).setOrigin(0.5);
+      // Farbiger Lichtschein (additiv) über dem Boden: Neon färbt nasse Straßen
+      if (scene.textures.exists('glowmap')) scene.textures.remove('glowmap');
+      this.glowTex = scene.textures.addDynamicTexture('glowmap', 400, 240);
+      this.glowImg = scene.add.image(0, 0, 'glowmap').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH_LIGHT + 1).setOrigin(0.5);
     }
     // Regen (Bildschirmraum)
     this.rainV = new Float32Array(320 * 2);
@@ -161,7 +174,13 @@ export class Renderer {
       this.bloom = b;
     }
     this.vignette = cam.filters.external.addVignette(0.5, 0.5, 0.9, 0.45, 0x05060c);
+    this.chroma = this.settings.chroma ? addChroma(this.sc, cam) : null;
   }
+  chroma: Chroma | null = null;
+  private chromaT = 0;
+  /** Farbsaum-Stoß (0..1) */
+  aberrate(v: number): void { if (!this.settings.calm) this.chromaT = Math.max(this.chromaT, v); }
+  private fog: Phaser.GameObjects.Image[] = [];
 
   private buildGround(): void {
     const lv = this.w.level;
@@ -203,6 +222,7 @@ export class Renderer {
       case 'hit': case 'crit': {
         const crit = e.type === 'crit';
         const col = e.c || kcol;
+        if (crit) this.aberrate(0.35);
         const n = crit ? 14 : 8;
         for (let i = 0; i < n; i++) {
           const a = e.a + (Math.random() - 0.5) * 1.6, sp = 90 + Math.random() * 220;
@@ -237,6 +257,7 @@ export class Renderer {
       }
       case 'perfect': {
         this.flash(0x9ff6ff, calm ? 0.15 : 0.45);
+        this.aberrate(1);
         this.ring(e.x, e.y, 2.2, P.cyan, 0.5);
         this.ring(e.x, e.y, 1.2, 0xffffff, 0.3);
         this.onSfx('perfect');
@@ -259,6 +280,7 @@ export class Renderer {
         break;
       case 'hurt':
         this.flash(P.red, calm ? 0.1 : 0.28);
+        this.aberrate(0.9);
         for (let i = 0; i < 10; i++) { const a = Math.random() * TAU; this.parts.spawn({ x: e.x, y: e.y, z: 12, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, life: 0.3, frame: 'fx/spark', color: P.red, orient: 1, stretch: 1 }); }
         this.dmgText(e.x, e.y, 26, e.v, '#ff3355', false);
         this.onSfx('hurt');
@@ -546,6 +568,14 @@ export class Renderer {
     }
     this.drawLights(dt, hw, hh);
     this.drawRain(dt, hw, hh);
+    this.drawFog(dt, hw, hh);
+    // Farbsaum
+    this.chromaT = Math.max(0, this.chromaT - dt * 3.2);
+    if (this.chroma) {
+      const amt = this.chromaT * 0.018 + (w.player.overclock > 0 ? 0.004 : 0);
+      this.chroma.amount = amt;
+      this.chroma.setActive(amt > 0.0005);
+    }
     // Blitz
     this.flashA = Math.max(0, this.flashA - dt * 4);
     this.flashImg.setFillStyle(this.flashC, 1).setAlpha(this.flashA * 0.6);
@@ -663,6 +693,7 @@ export class Renderer {
     this.pImg.setFrame(frame).setPosition(sx, sy - z).setDepth(sy).setAlpha(p.invisible > 0 ? 0.35 : blink ? 0.5 : 1);
     if (p.overclock > 0) this.pImg.setTint(0xbff8ff).setTintMode(Phaser.TintModes.ADD); else this.pImg.setTint(0x000000).setTintMode(Phaser.TintModes.ADD);
     this.pShadow.setPosition(sx, sy).setScale(0.5 - Math.min(0.2, z / 200), 0.45).setAlpha(0.85);
+    this.pRing.setPosition(sx, sy).setScale(0.9, 0.5).setAlpha(s === 'dead' ? 0 : 0.28 + Math.sin(this.t * 4) * 0.06).setTint(p.overclock > 0 ? P.yellow : P.cyan);
     // Röntgen-Silhouette, wenn ein Gebäude davor steht
     let hidden = false;
     for (const q of this.props) if (q.tall && q.img.visible && q.img.alpha < 0.5) { hidden = true; break; }
@@ -900,19 +931,25 @@ export class Renderer {
     if (!tex || !img) return;
     const v = this.view, w = this.w, lv = w.level;
     img.setVisible(this.settings.lights);
+    this.glowImg?.setVisible(this.settings.lights);
     if (!this.settings.lights) return;
     // Lichtkarte in halber Auflösung des Sichtfelds
     const W = Math.ceil(hw * 2), H = Math.ceil(hh * 2);
     const sc = 0.5;
     const tw = Math.ceil(W * sc), th = Math.ceil(H * sc);
     if (tex.width !== tw || tex.height !== th) tex.setSize(tw, th);
-    const amb = lv.indoor ? 0x5a6084 : 0x6c76a6;
+    const look = lookOf(lv.theme);
+    const amb = lv.indoor && lv.theme !== 'hub' ? (((look.amb >> 16 & 255) * 0.78) << 16) | (((look.amb >> 8 & 255) * 0.78) << 8) | ((look.amb & 255) * 0.78) : look.amb;
     tex.clear().fill(amb, 1);
+    const gt = this.glowTex, gi = this.glowImg;
+    if (gt && (gt.width !== tw || gt.height !== th)) gt.setSize(tw, th);
+    gt?.clear();
     const stamp = (x: number, y: number, r: number, c: number, a: number) => {
       const sx = (v.vx(x, y) + hw) * sc, sy = (v.vy(x, y) + hh) * sc;
       const rr = r * sc;
       if (sx < -rr || sy < -rr || sx > tw + rr || sy > th + rr) return;
       tex.stamp(ATLAS, 'fx/light', sx, sy, { scale: rr / 63, tint: c, alpha: a, blendMode: Phaser.BlendModes.ADD });
+      if (gt && a > 0.2) gt.stamp(ATLAS, 'fx/light', sx, sy, { scale: (rr * 0.8) / 63, tint: c, alpha: a * look.glow, blendMode: Phaser.BlendModes.ADD });
     };
     for (const l of lv.lights) {
       if (!l.on) continue;
@@ -926,7 +963,23 @@ export class Renderer {
     stamp(w.player.x, w.player.y, 56, 0x9fb4e0, 0.75);
     tex.render();
     img.setPosition(0, 0).setDisplaySize(W, H).setVisible(true);
+    if (gt && gi) { gt.render(); gi.setPosition(0, 0).setDisplaySize(W, H).setVisible(true); }
     void TILE;
+  }
+
+  /** Nebelschwaden im Bildraum, Farbe nach Bezirk */
+  private drawFog(dt: number, hw: number, hh: number): void {
+    const lv = this.w.level, n = Math.round(lv.fog * 10);
+    if (!this.fog.length) for (let i = 0; i < 8; i++) this.fog.push(this.sc.add.image(0, 0, ATLAS, 'fx/glow').setDepth(DEPTH_RAIN - 1).setVisible(false));
+    const col = lookOf(lv.theme).fog;
+    for (let i = 0; i < this.fog.length; i++) {
+      const im = this.fog[i];
+      if (i >= n) { im.setVisible(false); continue; }
+      const t = this.t * (0.012 + i * 0.003) + i * 1.7;
+      const x = (((Math.sin(i * 12.9) * 0.5 + t) % 1.4 + 1.4) % 1.4 - 0.7) * hw * 2.4, y = Math.sin(t * 2.1 + i) * hh * 0.8;
+      im.setVisible(true).setPosition(x, y).setScale(hw / 18, hh / 26).setTint(col).setAlpha(0.22 + 0.08 * Math.sin(t * 5 + i));
+    }
+    void dt;
   }
 
   private drawRain(dt: number, hw: number, hh: number): void {
@@ -946,6 +999,8 @@ export class Renderer {
   destroy(): void {
     this.parts.clear(); this.debris.clear();
     if (this.lightTex) this.sc.textures.remove('lightmap');
+    if (this.glowTex) this.sc.textures.remove('glowmap');
+    for (const f of this.fog) f.destroy();
   }
 }
 

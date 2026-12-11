@@ -5,6 +5,15 @@
 import { Level, TILE, M, T_WALL, T_LOW } from '../core/level';
 import { hash3, mix } from '../art/voxel';
 import { P } from '../art/palette';
+import { lookOf } from './theme';
+
+/** Weiches Wertrauschen (bilinear zwischen Gitterpunkten im Abstand s) */
+function smooth(x: number, y: number, s: number, seed: number): number {
+  const gx = Math.floor(x / s), gy = Math.floor(y / s), fx = x / s - gx, fy = y / s - gy;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const a = hash3(gx, gy, seed), b = hash3(gx + 1, gy, seed), c = hash3(gx, gy + 1, seed), d = hash3(gx + 1, gy + 1, seed);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
 
 /** Boden wird unter der Lichtkarte multipliziert: hier leicht aufhellen, damit Lichtpfützen Raum nach oben haben. */
 const lift = (v: number): number => Math.min(255, Math.round(v * 1.55 + 10));
@@ -13,6 +22,7 @@ const abgr = (rgb: number): number => (0xff000000 | (lift(rgb & 0xff) << 16) | (
 export function groundPixels(lv: Level): { w: number; h: number; px: Uint32Array } {
   const W = lv.w, H = lv.h;
   const px = new Uint32Array(W * H);
+  const accent = lookOf(lv.theme).accent;
   const wallNear = (x: number, y: number): number => {
     // Kontaktschatten: Abstand zur nächsten hohen Kachel (0..1)
     let d = 1;
@@ -38,14 +48,21 @@ export function groundPixels(lv: Level): { w: number; h: number; px: Uint32Array
       case M.indoor: c = lx === 0 || ly === 0 ? P.ink : mix(P.night1, P.graph1, 0.5 + n2 * 0.3); if (lx === 1 && ly > 3 && ly < 12) c = mix(c, P.night3, 0.4); break;
       case M.grate: c = (lx % 4 === 0 || ly % 4 === 0) ? P.graph3 : P.ink; break;
       case M.roof: c = mix(P.graph1, P.concrete, n2 * 0.8); if (n < 0.04) c = P.graph0; break;
-      case M.puddle: c = mix(P.water, P.night2, n2 * 0.4); if (hash3(x, y >> 1, 5) < 0.02) c = P.night4; break;
+      case M.puddle: { // unregelmäßige Pfützen auf nassem Asphalt, mit Spiegelglanz
+        const blob = smooth(x, y, 14, 5) * 0.7 + smooth(x, y, 5, 6) * 0.3;
+        if (blob < 0.42) { c = mix(P.asphalt, P.night1, 0.35 + n2 * 0.2); break; }
+        c = mix(P.water, P.night2, n2 * 0.4);
+        if (blob < 0.46) c = mix(c, P.night3, 0.5);
+        else if (hash3(x, y >> 1, 5) < 0.02) c = P.night4;
+        break;
+      }
       case M.grass: c = mix(0x123020, 0x1f4a2c, n); break;
       case M.carpet: c = ((lx + ly) % 8 < 1) ? mix(P.violetD, P.ink, 0.6) : mix(P.violetD, P.night0, 0.75 + n * 0.1); break;
       case M.server: c = lx === 0 || ly === 0 ? P.graph3 : mix(P.graph0, P.night1, n2 * 0.5); if (lx === 12 && ly % 4 === 2) c = hash3(cx, cy, ly) < 0.5 ? P.greenD : P.cyanD; break;
       case M.dock: c = ly % 4 === 0 ? P.graph0 : mix(P.rust, P.graph2, 0.6 + n * 0.2); break;
       case M.water: c = mix(P.water, P.ink, 0.3 + n2 * 0.3); if (hash3(x >> 3, y, 3) < 0.04) c = P.night3; break;
       case M.rubble: c = mix(P.graph2, P.rust, n2); if (n < 0.2) c = P.graph3; break;
-      case M.neonfloor: c = lx === 0 || ly === 0 ? (cx + cy) % 3 === 0 ? P.cyanD : P.night3 : mix(P.night0, P.night1, n2 * 0.6); break;
+      case M.neonfloor: { const line = (lx === 0 && cx % 2 === 0) || (ly === 0 && cy % 2 === 0); c = line ? ((cx * 7 + cy * 3) % 5 === 0 ? mix(accent, P.night1, 0.35) : mix(accent, P.night1, 0.8)) : mix(P.graph1, P.night1, 0.5 + n2 * 0.3); break; }
       default: c = P.asphalt;
     }
     const t = lv.t(cx, cy);
