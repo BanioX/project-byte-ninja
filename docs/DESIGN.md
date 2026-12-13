@@ -188,7 +188,7 @@ Zwei Katanas sind ausgerüstet, Wechsel jederzeit. Evolution II und III kosten E
 
 | Katana | Seltenheit | Schaden | Tempo | Reichweite | Krit | Klinge | Herkunft | Evolution II | Evolution III |
 |---|---|---|---|---|---|---|---|---|---|
-| **Kurzschluss** | ● Gewöhnlich | 13 | 1 | 1 | 5 % | straight | Startklinge | 250 Einsatz, 20 Frag. | 700 Einsatz, 60 Frag. |
+| **Kurzschluss** | ● Gewöhnlich | 15 | 1 | 1 | 5 % | straight | Startklinge | 250 Einsatz, 20 Frag. | 700 Einsatz, 60 Frag. |
 | **Wirbelstrom** | ▲ Ungewöhnlich | 13 | 1,06 | 1,1 | 6 % | wide | Belohnung aus m1_04 „Wirbel in den Gassen“ | 300 Einsatz, 30 Frag. | 800 Einsatz, 80 Frag. |
 | **Donnerkeil** | ◆ Selten | 18 | 1,16 | 1,08 | 8 % | jag | Belohnung aus m1_07 „Der Kranführer“ | 350 Einsatz, 45 Frag. | 900 Einsatz, 110 Frag. |
 | **Plasmasichel** | ★ Episch | 22 | 0,88 | 1,22 | 10 % | sickle | Belohnung aus m2_05 „Vielköpfig“ | 400 Einsatz, 60 Frag. | 1000 Einsatz, 140 Frag. |
@@ -213,7 +213,7 @@ Tempo < 1 heißt schneller. Seltenheitsfarben (normal / Farbschwäche-Hilfe) und
 Bytes erste Klinge: gerade, schnell, zuverlässig. Jeder Treffer lädt die Spannung.
 
 - Passiv „Jeder 6. Treffer betäubt“ (`stunEvery`): Stufe I: jeder 6. Treffer einer Kombo betäubt 0,9 s; Stufe II: jeder 5. Treffer einer Kombo betäubt 0,9 s; Stufe III: jeder 4. Treffer einer Kombo betäubt 0,9 s.
-- Grundschaden je Stufe: 13 / 16,25 / 20,8.
+- Grundschaden je Stufe: 15 / 18,75 / 24.
 
 | Hieb | Dauer | Treffer bei | Reichweite | Winkel | Schaden | Vorstoß | Rückstoß | Taumeln | Trefferstopp | Wackeln | Weiter ab | Besonderes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -230,8 +230,8 @@ Bytes erste Klinge: gerade, schnell, zuverlässig. Jeder Treffer lädt die Spann
 
 | Fähigkeit | Abklingzeit | Stufe I | Stufe II | Stufe III |
 |---|---|---|---|---|
-| **Schockhieb** (`shockSlash`) | 5 s | Schaden ×2,2 · Reichweite 56 · Anzahl 0 · Betäubung 1 s · Betäubt 1 s | Schaden ×2,2 · Reichweite 56 · **Anzahl 2** · Betäubung 1 s · Betäubt 1 s · **+ springt auf weitere Gegner über** | **Schaden ×2,8** · Reichweite 56 · **Anzahl 4** · Betäubung 1 s · Betäubt 1 s · + springt auf weitere Gegner über · **+ lädt Überladung auf** |
-| **Klingenwelle** (`bladeWave`) | 4 s | Schaden ×1,8 · Radius 14 · Reichweite 170 · Anzahl 1 · Tempo 280 | Schaden ×1,8 · **Radius 20** · Reichweite 170 · Anzahl 1 · Tempo 280 · **+ durchschlägt alle Gegner** | Schaden ×1,8 · Radius 20 · Reichweite 170 · **Anzahl 3** · Tempo 280 · + durchschlägt alle Gegner · **+ zerfällt am Ende in kleinere Wellen** |
+| **Schockhieb** (`shockSlash`) | 4 s | Schaden ×2,5 · Reichweite 56 · Anzahl 0 · Betäubung 1 s · Betäubt 1 s | Schaden ×2,5 · Reichweite 56 · **Anzahl 2** · Betäubung 1 s · Betäubt 1 s · **+ springt auf weitere Gegner über** | **Schaden ×2,8** · Reichweite 56 · **Anzahl 4** · Betäubung 1 s · Betäubt 1 s · + springt auf weitere Gegner über · **+ lädt Überladung auf** |
+| **Klingenwelle** (`bladeWave`) | 4 s | Schaden ×2,2 · Radius 14 · Reichweite 170 · Anzahl 1 · Tempo 280 | Schaden ×2,2 · **Radius 20** · Reichweite 170 · Anzahl 1 · Tempo 280 · **+ durchschlägt alle Gegner** | Schaden ×2,2 · Radius 20 · Reichweite 170 · **Anzahl 3** · Tempo 280 · + durchschlägt alle Gegner · **+ zerfällt am Ende in kleinere Wellen** |
 | ★ **Überspannung** (`overvolt`) | Ult-Leiste | Schaden ×6 · Radius 95 · Betäubung 2 s · Geschockt 3 s | Schaden ×6 · **Radius 115** · Betäubung 2 s · Geschockt 3 s | **Schaden ×8** · **Radius 130** · Betäubung 2 s · Geschockt 3 s · **+ wirkt zweimal** |
 
 ### Wirbelstrom
@@ -483,7 +483,7 @@ Leben × Schwierigkeit × (1 + 0,5 · NG+); Elite × 1,6 Leben und ×3 Erfahrung
 - **Schallwerfer:** Ring (12 Schaden, Ausholen 1 s, Reichweite 180, alle 3,4 s, Tempo 120, Radius 160)
 - **Lastendrohne:** Bombe (16 Schaden, Ausholen 0,9 s, Reichweite 120, alle 2,8 s, Radius 28)
 
-Beute: Datenfragment mit 60 % (Elite, 3 Stück), 35 % (ab 20 XP) oder 4 %; Heilung (+14) mit 3,5 %.
+Beute: Datenfragment mit 40 % (Elite, 2 Stück), 15 % (ab 20 XP) oder 2 %; Heilung (+14) mit 3,5 %.
 
 ### Elite-Affixe
 
@@ -924,15 +924,16 @@ Beim Händler gegen Credits; jedes Implantat nur einmal.
 | Datenfragmente | Katana-Evolution, Gadget-Stufen, Kern-Schlüssel | Gegner (selten), Einsätze, Herausforderungen, Befreiung |
 | Kern-Schlüssel | Erster Einsatz eines neuen Akts | Wächter, jeder 4. Bezirks-Einsatz, Nachtschicht (60 Fragmente) |
 
-- Sieg: Erfahrung `(2 · Kills + 5 · Finisher + 6 · Takedowns + Zeit/6 + 60 + 40 · Akt) × Erfahrung × Belohnung`, Credits `(Einsatz-Credits + Kills) × Credits-Bonus × Belohnung`, Fragmente `Einsatz-Fragmente × Belohnung`.
+- Beute: Jeder besiegte Gegner lässt 40 % seiner Credits als Münzen fallen (Elite ×3), dazu Fragmente und Heilung (siehe [Kampfregeln](#kampfregeln)). Ab 0,3 s nach dem Fallen zieht ein Magnet im Umkreis von 120 px die Beute an; sie fliegt mit mindestens 240 px/s (Byte läuft 112) und bleibt dran, bis Byte sie hat (Abstand 16 px). Liegengelassene Beute blinkt und verfällt nach 30 s. Bei Sieg fliegt alles, was noch liegt, zu Byte.
+- Sieg: Erfahrung `(2 · Kills + 5 · Finisher + 6 · Takedowns + Zeit/6 + 60 + 40 · Akt) × Erfahrung × Belohnung`, Credits `(Einsatz-Credits × Credits-Bonus + Beute-Credits) × Belohnung` (Beute-Credits enthalten den Credits-Bonus schon), Fragmente `(Einsatz-Fragmente + Beute-Fragmente) × Belohnung`.
 - Belohnung = Schwierigkeit × (1 + 0,25 · NG+).
-- Niederlage: 50 % der Erfahrung ohne Bonus, 1,5 Credits je Kill.
+- Niederlage: 50 % der Erfahrung ohne Bonus; eingesammelte Beute (Credits, Fragmente) bleibt.
 - Akten (Lore): 20, freigeschaltet durch Story-Einsätze.
 
 ## Neues Spiel+ und Endlos-Netz
 
 - **Neues Spiel+:** Ausrüstung, Stufe, Talente, Erfolge bleiben; Einsätze, Stadt, Infektion und Schlüssel beginnen neu. Je NG+-Stufe: Gegner-Leben +50 %, Gegner-Schaden +30 %, Kopieren +25 %, ECHO-Schübe +3 %, Belohnung +25 %.
-- **Endlos-Netz:** 10 Wellen aus der Mischung des erreichten Akts (Wellenstärke wie Akt + 1), die sich wiederholen; jede Minute 15 % mehr Gegner. Zielzeit 10:00, keine Einsatz-Belohnung außer Kills; Bestenliste nach Welle.
+- **Endlos-Netz:** 10 Wellen aus der Mischung des erreichten Akts (Wellenstärke wie Akt + 1), die sich wiederholen; jede Minute 15 % mehr Gegner. Zielzeit 10:00, keine Einsatz-Belohnung außer der Beute; Bestenliste nach Welle.
 
 ## Erfolge
 

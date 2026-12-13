@@ -143,7 +143,7 @@ Beim Händler gegen Credits, jedes nur einmal. Das Angebot (4 Stück) wechselt n
 | Datenfragmente | Katana-Evolution, Gadget-Stufen, Kern-Schlüssel | Gegner (selten), Einsätze, Herausforderungen, Befreiung |
 | Kern-Schlüssel | erster Einsatz eines neuen Akts | Wächter, jeder 4. Bezirks-Einsatz, Nachtschicht (60 Fragmente) |
 
-Bei einer Niederlage behältst du 50 % der Erfahrung und 1,5 Credits je Kill.
+Bei einer Niederlage behältst du 50 % der Erfahrung und alles, was du eingesammelt hast.
 
 ## Neues Spiel+
 

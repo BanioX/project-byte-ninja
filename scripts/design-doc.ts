@@ -15,6 +15,7 @@ import { BOSSES } from '../src/data/bosses';
 import { DISTRICTS, DISTRICT_ACT } from '../src/data/districts';
 import { MISSIONS, districtOp, endlessMission } from '../src/data/missions';
 import { TALENTS, TIER_NEED, IMPLANTS, UPGRADES, ACHIEVEMENTS, GADGET_COST, implantSlotsFor } from '../src/data/progression';
+import { BASE_STATS } from '../src/core/entities';
 import { LORE } from '../src/data/story';
 import { RARITY_IDS, type AttackStep, type SkillDef, type SkillParams, type BossAttack, type EnemyAttack, type MissionDef, type ChallengeDef, type AchievementDef } from '../src/core/types';
 import { DIFFICULTIES, GRAVITY, MAX_ENEMIES } from '../src/core/world';
@@ -376,16 +377,17 @@ row([T('ui.credits'), 'Werkstatt, Implantate, Talente zurücksetzen', 'Gegner, E
 row([T('ui.frags'), 'Katana-Evolution, Gadget-Stufen, Kern-Schlüssel', 'Gegner (selten), Einsätze, Herausforderungen, Befreiung']);
 row([T('ui.keys'), 'Erster Einsatz eines neuen Akts', `Wächter, jeder 4. Bezirks-Einsatz, Nachtschicht (${KEY_PRICE} Fragmente)`]);
 L();
-L(`- Sieg: Erfahrung \`(${RULES.xpBase[0]} · Kills + ${RULES.xpBase[1]} · Finisher + ${RULES.xpBase[2]} · Takedowns + Zeit/${RULES.xpBase[3]} + ${RULES.winXp[0]} + ${RULES.winXp[1]} · Akt) × Erfahrung × Belohnung\`, Credits \`(Einsatz-Credits + Kills) × Credits-Bonus × Belohnung\`, Fragmente \`Einsatz-Fragmente × Belohnung\`.`);
+L(`- Beute: Jeder besiegte Gegner lässt ${p(RULES.lootCredits)} seiner Credits als Münzen fallen (Elite ×${RULES.eliteLoot}), dazu Fragmente und Heilung (siehe [Kampfregeln](#kampfregeln)). Ab ${n(RULES.pickup[0])} s nach dem Fallen zieht ein Magnet im Umkreis von ${RULES.pickup[1]} px die Beute an; sie fliegt mit mindestens ${RULES.pickup[2]} px/s (Byte läuft ${BASE_STATS.speed}) und bleibt dran, bis Byte sie hat (Abstand ${RULES.pickup[3]} px). Liegengelassene Beute blinkt und verfällt nach ${RULES.pickup[4]} s. Bei Sieg fliegt alles, was noch liegt, zu Byte.`);
+L(`- Sieg: Erfahrung \`(${RULES.xpBase[0]} · Kills + ${RULES.xpBase[1]} · Finisher + ${RULES.xpBase[2]} · Takedowns + Zeit/${RULES.xpBase[3]} + ${RULES.winXp[0]} + ${RULES.winXp[1]} · Akt) × Erfahrung × Belohnung\`, Credits \`(Einsatz-Credits × Credits-Bonus + Beute-Credits) × Belohnung\` (Beute-Credits enthalten den Credits-Bonus schon), Fragmente \`(Einsatz-Fragmente + Beute-Fragmente) × Belohnung\`.`);
 L(`- Belohnung = Schwierigkeit × (1 + ${n(RULES.ngReward)} · NG+).`);
-L(`- Niederlage: ${p(RULES.loss[0])} der Erfahrung ohne Bonus, ${n(RULES.loss[1])} Credits je Kill.`);
+L(`- Niederlage: ${p(RULES.loss)} der Erfahrung ohne Bonus; eingesammelte Beute (Credits, Fragmente) bleibt.`);
 L(`- Akten (Lore): ${LORE.length}, freigeschaltet durch Story-Einsätze.`, '');
 
 // ====================================================================================== NG+ und Endlos
 L('## Neues Spiel+ und Endlos-Netz', '');
 L(`- **Neues Spiel+:** Ausrüstung, Stufe, Talente, Erfolge bleiben; Einsätze, Stadt, Infektion und Schlüssel beginnen neu. Je NG+-Stufe: Gegner-Leben +${p(RULES.ngEnemyHp)}, Gegner-Schaden +${p(RULES.ngEnemyDmg)}, Kopieren +${p(RULES.copyRate[1])}, ECHO-Schübe +${RULES.push[2]} %, Belohnung +${p(RULES.ngReward)}.`);
 const em = endlessMission(4, 1);
-L(`- **Endlos-Netz:** ${RULES.endlessWaves[0]} Wellen aus der Mischung des erreichten Akts (Wellenstärke wie Akt + ${RULES.endlessWaves[1]}), die sich wiederholen; jede Minute ${p(RULES.endlessGrowth)} mehr Gegner. Zielzeit ${mmss(em.par)}, keine Einsatz-Belohnung außer Kills; Bestenliste nach Welle.`, '');
+L(`- **Endlos-Netz:** ${RULES.endlessWaves[0]} Wellen aus der Mischung des erreichten Akts (Wellenstärke wie Akt + ${RULES.endlessWaves[1]}), die sich wiederholen; jede Minute ${p(RULES.endlessGrowth)} mehr Gegner. Zielzeit ${mmss(em.par)}, keine Einsatz-Belohnung außer der Beute; Bestenliste nach Welle.`, '');
 
 // ====================================================================================== Erfolge
 L('## Erfolge', '');

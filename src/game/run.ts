@@ -195,6 +195,7 @@ export class RunScene extends Phaser.Scene {
     const win = end === 'win';
     this.ended = true;
     const r: RunResult = sessionResult(w, ru, win);
+    if (win) w.pullAll();
     if (win) { this.hud.showBanner(t('run.clear'), t('run.rank', { r: r.rank }), 2400); audio.sfx('victory'); w.player.state = 'victory'; }
     else { this.hud.showBanner(t('run.down'), ru.loseWhy ? t(ru.loseWhy) : '', 2400); audio.sfx('fail'); }
     this.endAt = performance.now() + 2200; this.endResult = r;

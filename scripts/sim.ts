@@ -211,8 +211,9 @@ function runJob(j: Job): unknown {
   switch (j.k) {
     case 'campaign': return campaign(j.run);
     case 'boss': return boss(j.id, per);
-    case 'katana': return katana(j.idx, per);
-    case 'diff': return difficulty(j.id, per);
+    // Klingen und Schwierigkeit mit voller Laufzahl: bei 4 Läufen kippt ein einzelner Sieg die Aussage
+    case 'katana': return katana(j.idx, RUNS);
+    case 'diff': return difficulty(j.id, RUNS);
     case 'endless': return endless(Math.max(2, Math.ceil(RUNS / 4)));
   }
 }

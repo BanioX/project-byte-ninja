@@ -25,6 +25,10 @@ export const MAX_PROJ = 700;
 export const MAX_AREAS = 200;
 export const MAX_GHOSTS = 24;
 export const MAX_PICKUPS = 240;
+/** Beute: Sperrzeit nach dem Fallen, Magnet-Radius, Mindesttempo im Flug (Byte läuft 112), Einsammel-Radius, Lebensdauer (s) */
+/** Anteil der Gegner-Credits, der als Münzen fällt */
+export const LOOT_CREDITS = 0.4;
+export const PICKUP_DELAY = 0.3, PICKUP_MAGNET = 120, PICKUP_PULL = 240, PICKUP_REACH = 16, PICKUP_LIFE = 30;
 export const GRAVITY = 720;
 const DASH_TIME = 0.16;
 
@@ -246,7 +250,7 @@ export class World {
   }
   drop(kind: PickupKind, x: number, y: number, v: number): void {
     for (const q of this.pickups) if (!q.alive) {
-      q.alive = true; q.kind = kind; q.x = x; q.y = y; q.v = v; q.t = 0; q.z = 4; q.vz = this.rng.range(90, 150);
+      q.alive = true; q.pull = false; q.kind = kind; q.x = x; q.y = y; q.v = v; q.t = 0; q.z = 4; q.vz = this.rng.range(90, 150);
       const a = this.rng.range(0, TAU), s = this.rng.range(20, 60);
       q.vx = Math.cos(a) * s; q.vy = Math.sin(a) * s;
       return;
@@ -302,24 +306,48 @@ export class World {
     for (const q of this.pickups) {
       if (!q.alive) continue;
       q.t += dt;
-      q.vz -= GRAVITY * 0.8 * dt; q.z += q.vz * dt;
-      if (q.z <= 0) { q.z = 0; q.vz = Math.abs(q.vz) > 40 ? -q.vz * 0.35 : 0; q.vx *= 0.6; q.vy *= 0.6; }
       const d2 = dist2(q.x, q.y, p.x, p.y);
-      if (q.t > 0.35 && d2 < 90 * 90) {
-        const d = Math.sqrt(d2) || 1, s = 260 * (1 - d / 100) + 80;
-        q.x += ((p.x - q.x) / d) * s * dt; q.y += ((p.y - q.y) / d) * s * dt;
-      } else { q.x += q.vx * dt; q.y += q.vy * dt; }
-      if (d2 < 10 * 10 || q.t > 20) {
-        q.alive = false;
-        if (q.t > 20) continue;
-        if (q.kind === 'credits') { const v = Math.round(q.v * p.stats.credits); this.creditsGot += v; }
-        else if (q.kind === 'frag') this.fragsGot += q.v;
-        else if (q.kind === 'key') this.keysGot += q.v;
-        else if (q.kind === 'hp') { p.hp = Math.min(p.maxHp, p.hp + q.v); this.fx.emit('heal', p.x, p.y, 0, q.v); }
-        this.fx.emit(q.kind === 'frag' ? 'pickupFrag' : 'pickup', q.x, q.y, 0, q.v, q.kind);
+      if (!q.pull && q.t > PICKUP_DELAY && d2 < PICKUP_MAGNET * PICKUP_MAGNET && p.state !== 'dead') q.pull = true;
+      if (q.pull) {
+        // Magnet: immer schneller als Byte, beschleunigt mit der Zeit, bleibt dran bis zum Einsammeln
+        const d = Math.sqrt(d2) || 1, s = Math.max(PICKUP_PULL, Math.hypot(p.vx, p.vy) * 1.5) + q.t * 60;
+        const k = Math.min(1, (s * dt) / d);
+        q.x += (p.x - q.x) * k; q.y += (p.y - q.y) * k;
+        q.z += (6 - q.z) * Math.min(1, dt * 8);
+      } else {
+        q.vz -= GRAVITY * 0.8 * dt; q.z += q.vz * dt;
+        if (q.z <= 0) { q.z = 0; q.vz = Math.abs(q.vz) > 40 ? -q.vz * 0.35 : 0; q.vx *= 0.6; q.vy *= 0.6; }
+        q.x += q.vx * dt; q.y += q.vy * dt;
       }
+      if (dist2(q.x, q.y, p.x, p.y) < PICKUP_REACH * PICKUP_REACH && p.state !== 'dead') this.collect(q);
+      else if (!q.pull && q.t > PICKUP_LIFE) q.alive = false;
     }
   }
+
+  /** Beute gutschreiben (Credits mit Byte-Bonus) */
+  collect(q: Pickup): void {
+    const p = this.player;
+    q.alive = false;
+    if (q.kind === 'credits') this.creditsGot += Math.round(q.v * p.stats.credits);
+    else if (q.kind === 'frag') this.fragsGot += q.v;
+    else if (q.kind === 'key') this.keysGot += q.v;
+    else if (q.kind === 'hp') { p.hp = Math.min(p.maxHp, p.hp + q.v); this.fx.emit('heal', p.x, p.y, 0, q.v); }
+    this.fx.emit(q.kind === 'frag' ? 'pickupFrag' : 'pickup', q.x, q.y, 0, q.v, q.kind);
+  }
+
+  /** Einsatz gewonnen: alle liegende Beute fliegt zu Byte */
+  pullAll(): void { for (const q of this.pickups) if (q.alive && q.kind !== 'hp') { q.pull = true; q.t = Math.max(q.t, PICKUP_DELAY); } }
+  /** Eingesammelte Beute; bei Sieg zählt auch alles, was noch liegt (fliegt danach sichtbar zu Byte) */
+  loot(win: boolean): { credits: number; frags: number; keys: number } {
+    const o = { credits: this.creditsGot, frags: this.fragsGot, keys: this.keysGot };
+    if (win) for (const q of this.pickups) if (q.alive) {
+      if (q.kind === 'credits') o.credits += Math.round(q.v * this.player.stats.credits);
+      else if (q.kind === 'frag') o.frags += q.v;
+      else if (q.kind === 'key') o.keys += q.v;
+    }
+    return o;
+  }
+
 
   // ------------------------------------------------------------------ Treffer
   /** Byte (oder Fähigkeit/Trugbild) trifft einen Gegner. Liefert den Schaden. */
@@ -405,10 +433,12 @@ export class World {
     const xp = e.def.xp * (e.elite ? 3 : 1);
     this.xpGot += xp * p.stats.xpMul;
     if (e.def.credits > 0) {
-      const n = Math.min(4, 1 + (e.def.credits / 6) | 0);
-      for (let i = 0; i < n; i++) this.drop('credits', e.x, e.y, Math.ceil((e.def.credits * (e.elite ? 3 : 1)) / n));
+      // Beute ersetzt den früheren Kill-Bonus: im Schnitt etwa 1–2 Credits je Gegner, in bis zu 4 Münzen
+      const total = Math.max(1, Math.round(e.def.credits * (e.elite ? 3 : 1) * LOOT_CREDITS));
+      const n = Math.min(4, total);
+      for (let i = 0; i < n; i++) this.drop('credits', e.x, e.y, Math.floor(total / n) + (i < total % n ? 1 : 0));
     }
-    if (this.rng.chance(e.elite ? 0.6 : e.def.xp >= 20 ? 0.35 : 0.04)) this.drop('frag', e.x, e.y, e.elite ? 3 : 1);
+    if (this.rng.chance(e.elite ? 0.4 : e.def.xp >= 20 ? 0.15 : 0.02)) this.drop('frag', e.x, e.y, e.elite ? 2 : 1);
     if (this.rng.chance(0.035)) this.drop('hp', e.x, e.y, 14);
     this.onKill?.(e);
     onEnemyKilled(this, e); // zuletzt: kann den Platz von e neu vergeben

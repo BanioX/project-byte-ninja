@@ -107,6 +107,8 @@ export const RULES = {
   ngEnemyDmg: one(WORLD, /enemyDmg \* \(1 \+ this\.ng \* ([\d.]+)\)/),
   copyRate: probe(WORLD, /this\.diff\.copy \* \(1 \+ this\.infection \* ([\d.]+)\) \* \(1 \+ this\.ng \* ([\d.]+)\)/) as [number, number],
   fragDrop: probe(WORLD, /chance\(e\.elite \? ([\d.]+) : e\.def\.xp >= (\d+) \? ([\d.]+) : ([\d.]+)\)\) this\.drop\('frag', e\.x, e\.y, e\.elite \? (\d+) : 1\)/) as [number, number, number, number, number],
+  lootCredits: one(WORLD, /LOOT_CREDITS = ([\d.]+)/),
+  pickup: probe(WORLD, /PICKUP_DELAY = ([\d.]+), PICKUP_MAGNET = (\d+), PICKUP_PULL = (\d+), PICKUP_REACH = (\d+), PICKUP_LIFE = (\d+)/) as [number, number, number, number, number],
   hpDrop: probe(WORLD, /chance\(([\d.]+)\)\) this\.drop\('hp', e\.x, e\.y, (\d+)\)/) as [number, number],
   // Statuseffekte
   bossStun: one(STATUS_SRC, /if \(boss\) \{ e\.stun = Math\.max\(e\.stun, t \* ([\d.]+) \* pw\)/),
@@ -138,7 +140,7 @@ export const RULES = {
   ngReward: one(CAMP, /\(1 \+ s\.ng \* ([\d.]+)\)/),
   xpBase: probe(CAMP, /r\.kills \* (\d+) \+ r\.finishers \* (\d+) \+ r\.takedowns \* (\d+) \+ Math\.round\(r\.time \/ (\d+)\)/) as [number, number, number, number],
   winXp: probe(CAMP, /\(xpBase \+ (\d+) \+ m\.act \* (\d+)\)/) as [number, number],
-  loss: probe(CAMP, /xpBase \* ([\d.]+) \* st\.xpMul\);\s*rep\.credits = Math\.round\(r\.kills \* ([\d.]+) \* st\.credits\)/) as [number, number],
+  loss: one(CAMP, /xpBase \* ([\d.]+) \* st\.xpMul\);/),
   traderMaxInfection: one(CAMP, /\(s\.infection\[d\.id\] \?\? 0\) < (\d+)\)/),
   traderStock: one(CAMP, /for \(let i = 0; i < (\d+) && pool\.length; i\+\+\) out\.push/),
   waveSize: probe(OBJ, /Math\.round\((\d+) \+ i \* ([\d.]+) \+ act \* ([\d.]+)\)/) as [number, number, number],

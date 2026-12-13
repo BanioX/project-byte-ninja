@@ -280,4 +280,4 @@ Elite enemies have ×1.6 health, give ×3 experience and credits and carry an af
 
 ## Loot
 
-Defeated enemies sometimes drop data fragments (elites: 60% chance for 3) and with 3.5% a heal (+14 health).
+Defeated enemies drop credits as coins (40% of their credit value, elites ×3), sometimes data fragments (elites: 40% chance for 2) and with 3.5% a heal (+14 health). A magnet pulls loot within 120 px to Byte, faster than Byte can run. What you collect is shown below your health bar and you keep it even if you lose. Loot left lying blinks and expires after 30 s; on a win everything left flies to you.

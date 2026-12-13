@@ -10,6 +10,7 @@ import { KATANAS } from '../../data/katanas';
 import { DEFAULT_KEYS, keyLabel } from '../../input/keys';
 import { t } from '../../i18n';
 import type { Device } from '../../input/input';
+import { glyph } from '../glyphs';
 
 const el = (cls: string, parent: HTMLElement, tag = 'div'): HTMLElement => { const e = document.createElement(tag); e.className = cls; parent.appendChild(e); return e; };
 
@@ -17,6 +18,7 @@ export class Hud {
   readonly root: HTMLElement;
   private hpFill: HTMLElement; private hpLag: HTMLElement; private hpText: HTMLElement; private shield: HTMLElement;
   private dashes: HTMLElement; private ocBar: HTMLElement;
+  private lootCr: HTMLElement; private lootFr: HTMLElement;
   private comboBox: HTMLElement; private comboN: HTMLElement; private rankL: HTMLElement; private rankBar: HTMLElement;
   private katBox: HTMLElement; private katName: HTMLElement; private skills: { box: HTMLElement; cd: HTMLElement; key: HTMLElement; name: HTMLElement }[] = [];
   private ult: HTMLElement; private ultFill: HTMLElement; private alt: HTMLElement;
@@ -39,6 +41,10 @@ export class Hud {
     this.hpLag = el('lag', bar); this.hpFill = el('fill', bar); this.shield = el('shield', bar); this.hpText = el('txt', bar);
     this.dashes = el('h-dash', life);
     this.ocBar = el('h-oc', life);
+    // Eingesammelte Beute
+    const loot = el('h-loot', life);
+    const cr = el('lt', loot); cr.title = t('ui.credits'); cr.append(glyph('credits', 14)); this.lootCr = el('n', cr, 'b');
+    const fr = el('lt fr', loot); fr.append(glyph('frags', 14)); this.lootFr = el('n', fr, 'b');
     // Kombo
     this.comboBox = el('h-combo', r);
     this.comboN = el('n', this.comboBox); el('l', this.comboBox).textContent = t('hud.hits');
@@ -95,6 +101,9 @@ export class Hud {
       for (let i = 0; i < p.stats.dashMax; i++) h += `<i class="${i < p.dashCharges ? 'on' : i === p.dashCharges ? 'ch' : ''}" style="--p:${i === p.dashCharges ? p.dashRecharge / p.stats.dashCd : 0}"></i>`;
       this.dashes.innerHTML = h;
     });
+    const pop = (e: HTMLElement, v: number): void => { e.textContent = String(v); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); };
+    this.set('lcr', w.creditsGot, () => pop(this.lootCr, w.creditsGot));
+    this.set('lfr', w.fragsGot, () => { pop(this.lootFr, w.fragsGot); (this.lootFr.parentElement as HTMLElement).style.display = w.fragsGot ? '' : 'none'; });
     this.set('oc', p.overclock > 0 ? Math.round(p.overclock * 10) : 0, () => { this.ocBar.style.display = p.overclock > 0 ? '' : 'none'; this.ocBar.textContent = 'OVERCLOCK'; });
     // Kombo
     this.set('combo', p.combo, () => { this.comboN.textContent = String(p.combo); this.comboBox.classList.toggle('on', p.combo > 1); this.comboN.classList.remove('pop'); void this.comboN.offsetWidth; this.comboN.classList.add('pop'); });

@@ -53,11 +53,12 @@ export function sessionEnded(w: World, ru: MissionRules): 'win' | 'lose' | null 
 
 export function sessionResult(w: World, ru: MissionRules, win: boolean): RunResult {
   const p = w.player;
+  const loot = w.loot(win);
   const rate = rateMission({ type: ru.spec.type, time: ru.timer, par: ru.spec.par, dmgTaken: p.dmgTaken, maxHp: p.maxHp, style: p.styleTotal, maxCombo: p.maxCombo, alarms: w.alarms, detected: w.detected, takedowns: p.takedowns, kills: w.kills });
   return {
     win, why: ru.loseWhy, time: ru.timer, kills: w.kills, maxCombo: p.maxCombo, style: p.styleTotal, perfects: p.perfects, finishers: p.finishers, takedowns: p.takedowns,
     dmgTaken: p.dmgTaken, alarms: w.alarms, detected: w.detected, copies: w.copiesMade, copiesStopped: w.copiesStopped, swaps: p.swaps, gadgets: p.gadgetUses,
     rank: win ? rate.rank : 'D', score: win ? rate.score : 0, wave: ru.done, dashes: p.dashes, hacks: p.hacks, launches: p.launches, airHits: p.airHitsTotal, ults: p.ults,
-    useKatana: [p.katanas[0]?.use ?? 0, p.katanas[1]?.use ?? 0], seen: [...new Set(w.enemies.filter((e) => e.def).map((e) => e.def.id))],
+    useKatana: [p.katanas[0]?.use ?? 0, p.katanas[1]?.use ?? 0], loot, seen: [...new Set(w.enemies.filter((e) => e.def).map((e) => e.def.id))],
   };
 }

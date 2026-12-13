@@ -143,7 +143,7 @@ From the Trader for credits, each only once. The stock (4 items) changes after e
 | Data fragments | katana evolution, gadget levels, core keys | enemies (rare), missions, challenges, liberation |
 | Core keys | first mission of a new act | wardens, every 4th district operation, Night Shift (60 fragments) |
 
-When you lose you keep 50% of the experience and 1.5 credits per kill.
+When you lose you keep 50% of the experience and everything you collected.
 
 ## New Game+
 

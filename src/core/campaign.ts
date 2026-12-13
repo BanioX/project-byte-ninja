@@ -23,6 +23,8 @@ export interface RunResult {
   rank: string; score: number; wave: number; dashes: number; hacks: number; launches: number; airHits: number; ults: number; useKatana: [number, number];
   /** Gegnerarten, die im Einsatz vorkamen (Kodex) */
   seen?: string[];
+  /** eingesammelte Beute (Credits mit Byte-Bonus); bei Sieg samt allem, was noch lag */
+  loot?: { credits: number; frags: number; keys: number };
 }
 
 export const DIFF_REWARD: Record<DifficultyId, number> = { story: 0.8, normal: 1, hard: 1.3, nightmare: 1.7 };
@@ -141,16 +143,19 @@ export function finishMission(s: SaveData, m: MissionDef, r: RunResult, now = ne
   if (!r.win) {
     L.deaths++;
     rep.xp = Math.round(xpBase * 0.5 * st.xpMul);
-    rep.credits = Math.round(r.kills * 1.5 * st.credits);
+    // eingesammelte Beute bleibt (Credits enthalten den Byte-Bonus schon)
+    rep.credits = r.loot ? r.loot.credits : Math.round(r.kills * 1.5 * st.credits);
+    rep.frags = r.loot?.frags ?? 0;
   } else {
     L.missions++;
     if (m.type === 'stealth' && !r.detected) L.undetected++;
     if (r.rank === 'S') L.sRanks++;
     if (m.type === 'boss') L.bosses++;
     rep.xp = Math.round((xpBase + 60 + m.act * 40) * st.xpMul * mul);
-    rep.credits = Math.round((m.reward.credits + r.kills) * st.credits * mul);
-    rep.frags = Math.round(m.reward.frags * mul);
-    rep.keys = m.reward.keys ?? 0;
+    // Belohnung + Beute (ohne Beute-Angabe, z. B. alte Aufrufe: Kill-Bonus wie früher)
+    rep.credits = r.loot ? Math.round((m.reward.credits * st.credits + r.loot.credits) * mul) : Math.round((m.reward.credits + r.kills) * st.credits * mul);
+    rep.frags = Math.round((m.reward.frags + (r.loot?.frags ?? 0)) * mul);
+    rep.keys = (m.reward.keys ?? 0) + (r.loot?.keys ?? 0);
     // Herausforderungen (Bonus je neu erfüllter)
     const prev = s.missions[m.id];
     const done = new Set(prev?.challenges ?? []);

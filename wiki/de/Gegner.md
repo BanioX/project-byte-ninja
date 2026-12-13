@@ -280,4 +280,4 @@ Elite-Gegner haben ×1,6 Leben, bringen ×3 Erfahrung und Credits und tragen ein
 
 ## Beute
 
-Besiegte Gegner lassen manchmal Datenfragmente fallen (Elite: 60 % Chance auf 3 Stück) und mit 3,5 % eine Heilung (+14 Leben).
+Besiegte Gegner lassen Credits als Münzen fallen (40 % ihres Credit-Werts, Elite ×3), manchmal Datenfragmente (Elite: 40 % Chance auf 2 Stück) und mit 3,5 % eine Heilung (+14 Leben). Ein Magnet zieht Beute im Umkreis von 120 px zu Byte, schneller als Byte laufen kann. Was du einsammelst, zeigt die Anzeige unter dem Leben; es bleibt dir auch bei einer Niederlage. Liegengelassenes blinkt und verfällt nach 30 s, bei Sieg fliegt alles Übrige zu dir.

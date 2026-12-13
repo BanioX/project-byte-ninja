@@ -321,8 +321,8 @@ page('enemies', ['Gegner', 'Gegner'], ['Enemies', 'Enemies'], (c) => {
   L();
   L(x('`exploding` explodiert beim Tod, `vampiric` heilt sich mit Treffern.', '`exploding` explodes on death, `vampiric` heals with its hits.'), '');
   L(`## ${x('Beute', 'Loot')}`, '');
-  L(x(`Besiegte Gegner lassen manchmal Datenfragmente fallen (Elite: ${p(RULES.fragDrop[0])} Chance auf ${RULES.fragDrop[4]} Stück) und mit ${p(RULES.hpDrop[0])} eine Heilung (+${RULES.hpDrop[1]} Leben).`,
-    `Defeated enemies sometimes drop data fragments (elites: ${p(RULES.fragDrop[0])} chance for ${RULES.fragDrop[4]}) and with ${p(RULES.hpDrop[0])} a heal (+${RULES.hpDrop[1]} health).`));
+  L(x(`Besiegte Gegner lassen Credits als Münzen fallen (${p(RULES.lootCredits)} ihres Credit-Werts, Elite ×${RULES.eliteLoot}), manchmal Datenfragmente (Elite: ${p(RULES.fragDrop[0])} Chance auf ${RULES.fragDrop[4]} Stück) und mit ${p(RULES.hpDrop[0])} eine Heilung (+${RULES.hpDrop[1]} Leben). Ein Magnet zieht Beute im Umkreis von ${RULES.pickup[1]} px zu Byte, schneller als Byte laufen kann. Was du einsammelst, zeigt die Anzeige unter dem Leben; es bleibt dir auch bei einer Niederlage. Liegengelassenes blinkt und verfällt nach ${RULES.pickup[4]} s, bei Sieg fliegt alles Übrige zu dir.`,
+    `Defeated enemies drop credits as coins (${p(RULES.lootCredits)} of their credit value, elites ×${RULES.eliteLoot}), sometimes data fragments (elites: ${p(RULES.fragDrop[0])} chance for ${RULES.fragDrop[4]}) and with ${p(RULES.hpDrop[0])} a heal (+${RULES.hpDrop[1]} health). A magnet pulls loot within ${RULES.pickup[1]} px to Byte, faster than Byte can run. What you collect is shown below your health bar and you keep it even if you lose. Loot left lying blinks and expires after ${RULES.pickup[4]} s; on a win everything left flies to you.`));
 });
 /** Farbnamen der Elite-Affixe (Werte in src/data/enemies.ts) */
 const AFFIX_COLOR: Record<string, [string, string]> = { fast: ['grün', 'green'], armored: ['grau', 'grey'], copying: ['rot-rosa', 'red-pink'], exploding: ['orange', 'orange'], shielded: ['blau', 'blue'], vampiric: ['violett', 'violet'] };
@@ -457,7 +457,7 @@ page('progression', ['Fortschritt', 'Fortschritt'], ['Progression', 'Progression
   row([T('ui.frags'), x('Katana-Evolution, Gadget-Stufen, Kern-Schlüssel', 'katana evolution, gadget levels, core keys'), x('Gegner (selten), Einsätze, Herausforderungen, Befreiung', 'enemies (rare), missions, challenges, liberation')]);
   row([T('ui.keys'), x('erster Einsatz eines neuen Akts', 'first mission of a new act'), x(`Wächter, jeder ${RULES.opKeyEvery}. Bezirks-Einsatz, ${T('hub.nightshift')} (${KEY_PRICE} Fragmente)`, `wardens, every ${ord(RULES.opKeyEvery)} district operation, ${T('hub.nightshift')} (${KEY_PRICE} fragments)`)]);
   L();
-  L(x(`Bei einer Niederlage behältst du ${p(RULES.loss[0])} der Erfahrung und ${n(RULES.loss[1])} Credits je Kill.`, `When you lose you keep ${p(RULES.loss[0])} of the experience and ${n(RULES.loss[1])} credits per kill.`), '');
+  L(x(`Bei einer Niederlage behältst du ${p(RULES.loss)} der Erfahrung und alles, was du eingesammelt hast.`, `When you lose you keep ${p(RULES.loss)} of the experience and everything you collected.`), '');
   L(`## ${x('Neues Spiel+', 'New Game+')}`, '');
   L(x(`Nach dem Finale startest du die Geschichte neu. Ausrüstung, Stufe, Talente und Erfolge bleiben, Stadt und Einsätze beginnen von vorn. Je NG+-Stufe: Gegner-Leben +${p(RULES.ngEnemyHp)}, Gegner-Schaden +${p(RULES.ngEnemyDmg)}, schnelleres Kopieren, stärkere ECHO-Schübe, Belohnung +${p(RULES.ngReward)}.`,
     `After the finale you restart the story. Gear, level, talents and achievements stay, the city and missions start over. Per NG+ level: enemy health +${p(RULES.ngEnemyHp)}, enemy damage +${p(RULES.ngEnemyDmg)}, faster copying, stronger ECHO surges, reward +${p(RULES.ngReward)}.`), '');

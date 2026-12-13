@@ -31,12 +31,12 @@ function chain(speed: number, reach: number, arcAdd: number, o: { heavy?: Partia
 
 export const KATANAS: KatanaDef[] = [
   {
-    id: 'shortcircuit', rarity: 0, dmg: 13, speed: 1, reach: 1, crit: 0.05, blade: 'straight',
+    id: 'shortcircuit', rarity: 0, dmg: 15, speed: 1, reach: 1, crit: 0.05, blade: 'straight',
     ...chain(1, 1, 20),
     passive: { kind: 'stunEvery', v: [6, 5, 4] },
     skills: [
-      { id: 'shockSlash', kind: 'shockSlash', cd: 5, base: { dmg: 2.2, range: 56, stun: 1.0, count: 0, status: 'stun', statusT: 1 }, evo: [{ count: 2, flags: ['chain'] }, { count: 4, dmg: 2.8, flags: ['chain', 'overload'] }] },
-      { id: 'bladeWave', kind: 'bladeWave', cd: 4, base: { dmg: 1.8, range: 170, speed: 280, radius: 14, count: 1 }, evo: [{ radius: 20, flags: ['pierce'] }, { count: 3, radius: 20, flags: ['pierce', 'split'] }] },
+      { id: 'shockSlash', kind: 'shockSlash', cd: 4, base: { dmg: 2.5, range: 56, stun: 1.0, count: 0, status: 'stun', statusT: 1 }, evo: [{ count: 2, flags: ['chain'] }, { count: 4, dmg: 2.8, flags: ['chain', 'overload'] }] },
+      { id: 'bladeWave', kind: 'bladeWave', cd: 4, base: { dmg: 2.2, range: 170, speed: 280, radius: 14, count: 1 }, evo: [{ radius: 20, flags: ['pierce'] }, { count: 3, radius: 20, flags: ['pierce', 'split'] }] },
     ],
     ult: { id: 'overvolt', kind: 'overvolt', cd: 0, base: { dmg: 6, radius: 95, stun: 2, status: 'shock', statusT: 3 }, evo: [{ radius: 115 }, { dmg: 8, radius: 130, flags: ['twice'] }] },
     evoCost: [{ use: 250, frags: 20 }, { use: 700, frags: 60 }],

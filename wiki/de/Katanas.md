@@ -10,7 +10,7 @@ Die Farbe der Klinge zeigt die Seltenheit; daneben steht immer ein Symbol, damit
 
 |  | Katana | Seltenheit | Schaden | Tempo | Reichweite | Krit | Herkunft |
 |---|---|---|---|---|---|---|---|
-| <img src="../img/k_shortcircuit.png" alt="Kurzschluss" width="86" height="72"> | **Kurzschluss** | ● Gewöhnlich | 13 | ×1 | ×1 | 5 % | Startklinge |
+| <img src="../img/k_shortcircuit.png" alt="Kurzschluss" width="86" height="72"> | **Kurzschluss** | ● Gewöhnlich | 15 | ×1 | ×1 | 5 % | Startklinge |
 | <img src="../img/k_eddy.png" alt="Wirbelstrom" width="86" height="72"> | **Wirbelstrom** | ▲ Ungewöhnlich | 13 | ×1,06 | ×1,1 | 6 % | Einsatz m1_04 „Wirbel in den Gassen“ |
 | <img src="../img/k_thunderbolt.png" alt="Donnerkeil" width="86" height="72"> | **Donnerkeil** | ◆ Selten | 18 | ×1,16 | ×1,08 | 8 % | Einsatz m1_07 „Der Kranführer“ |
 | <img src="../img/k_plasmasickle.png" alt="Plasmasichel" width="84" height="76"> | **Plasmasichel** | ★ Episch | 22 | ×0,88 | ×1,22 | 10 % | Einsatz m2_05 „Vielköpfig“ |
@@ -30,13 +30,13 @@ Tempo unter 1 heißt schnellere Hiebe.
   - Stufe I: jeder 6. Treffer einer Kombo betäubt 0,9 s
   - Stufe II: jeder 5. Treffer einer Kombo betäubt 0,9 s
   - Stufe III: jeder 4. Treffer einer Kombo betäubt 0,9 s
-- Grundschaden: Stufe I 13 · Stufe II 16,25 · Stufe III 20,8
+- Grundschaden: Stufe I 15 · Stufe II 18,75 · Stufe III 24
 - Evolution: Stufe II 250 Einsatzpunkte, 20 Fragmente · Stufe III 700 Einsatzpunkte, 60 Fragmente
 
 | Fähigkeit | Abklingzeit | Stufe I | Stufe II | Stufe III |
 |---|---|---|---|---|
-| **Schockhieb** | 5 s | Schaden ×2,2 · Reichweite 56 · Betäubung 1 s · Betäubt 1 s | Schaden ×2,2 · Reichweite 56 · **Anzahl 2** · Betäubung 1 s · Betäubt 1 s · **+ springt auf weitere Gegner über** | **Schaden ×2,8** · Reichweite 56 · **Anzahl 4** · Betäubung 1 s · Betäubt 1 s · + springt auf weitere Gegner über · **+ lädt Überladung auf** |
-| **Klingenwelle** | 4 s | Schaden ×1,8 · Radius 14 · Reichweite 170 · Anzahl 1 · Tempo 280 | Schaden ×1,8 · **Radius 20** · Reichweite 170 · Anzahl 1 · Tempo 280 · **+ durchschlägt alle Gegner** | Schaden ×1,8 · Radius 20 · Reichweite 170 · **Anzahl 3** · Tempo 280 · + durchschlägt alle Gegner · **+ zerfällt am Ende in kleinere Wellen** |
+| **Schockhieb** | 4 s | Schaden ×2,5 · Reichweite 56 · Betäubung 1 s · Betäubt 1 s | Schaden ×2,5 · Reichweite 56 · **Anzahl 2** · Betäubung 1 s · Betäubt 1 s · **+ springt auf weitere Gegner über** | **Schaden ×2,8** · Reichweite 56 · **Anzahl 4** · Betäubung 1 s · Betäubt 1 s · + springt auf weitere Gegner über · **+ lädt Überladung auf** |
+| **Klingenwelle** | 4 s | Schaden ×2,2 · Radius 14 · Reichweite 170 · Anzahl 1 · Tempo 280 | Schaden ×2,2 · **Radius 20** · Reichweite 170 · Anzahl 1 · Tempo 280 · **+ durchschlägt alle Gegner** | Schaden ×2,2 · Radius 20 · Reichweite 170 · **Anzahl 3** · Tempo 280 · + durchschlägt alle Gegner · **+ zerfällt am Ende in kleinere Wellen** |
 | ★ **Überspannung** | Ult-Leiste | Schaden ×6 · Radius 95 · Betäubung 2 s · Geschockt 3 s | Schaden ×6 · **Radius 115** · Betäubung 2 s · Geschockt 3 s | **Schaden ×8** · **Radius 130** · Betäubung 2 s · Geschockt 3 s · **+ wirkt zweimal** |
 
 <details><summary>Hiebe</summary>

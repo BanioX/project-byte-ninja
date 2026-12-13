@@ -10,7 +10,7 @@ The blade colour shows the rarity; a symbol always sits next to it, so it works 
 
 |  | Katana | Rarity | Damage | Speed | Reach | Crit | Source |
 |---|---|---|---|---|---|---|---|
-| <img src="../img/k_shortcircuit.png" alt="Short Circuit" width="86" height="72"> | **Short Circuit** | ● Common | 13 | ×1 | ×1 | 5% | starting blade |
+| <img src="../img/k_shortcircuit.png" alt="Short Circuit" width="86" height="72"> | **Short Circuit** | ● Common | 15 | ×1 | ×1 | 5% | starting blade |
 | <img src="../img/k_eddy.png" alt="Eddy Current" width="86" height="72"> | **Eddy Current** | ▲ Uncommon | 13 | ×1.06 | ×1.1 | 6% | Mission m1_04 "Eddies in the Alleys" |
 | <img src="../img/k_thunderbolt.png" alt="Thunderbolt" width="86" height="72"> | **Thunderbolt** | ◆ Rare | 18 | ×1.16 | ×1.08 | 8% | Mission m1_07 "The Crane Operator" |
 | <img src="../img/k_plasmasickle.png" alt="Plasma Sickle" width="84" height="76"> | **Plasma Sickle** | ★ Epic | 22 | ×0.88 | ×1.22 | 10% | Mission m2_05 "Many-Headed" |
@@ -30,13 +30,13 @@ Speed below 1 means faster slashes.
   - Stage I: every 6th hit of a combo stuns for 0.9 s
   - Stage II: every 5th hit of a combo stuns for 0.9 s
   - Stage III: every 4th hit of a combo stuns for 0.9 s
-- Base damage: Stage I 13 · Stage II 16.25 · Stage III 20.8
+- Base damage: Stage I 15 · Stage II 18.75 · Stage III 24
 - Evolution: Stage II 250 usage points, 20 fragments · Stage III 700 usage points, 60 fragments
 
 | Skill | Cooldown | Stage I | Stage II | Stage III |
 |---|---|---|---|---|
-| **Shock Slash** | 5 s | damage ×2.2 · range 56 · stun 1 s · Stunned 1 s | damage ×2.2 · range 56 · **count 2** · stun 1 s · Stunned 1 s · **+ jumps to further enemies** | **damage ×2.8** · range 56 · **count 4** · stun 1 s · Stunned 1 s · + jumps to further enemies · **+ builds up overload** |
-| **Blade Wave** | 4 s | damage ×1.8 · radius 14 · range 170 · count 1 · speed 280 | damage ×1.8 · **radius 20** · range 170 · count 1 · speed 280 · **+ pierces every enemy** | damage ×1.8 · radius 20 · range 170 · **count 3** · speed 280 · + pierces every enemy · **+ splits into smaller waves at the end** |
+| **Shock Slash** | 4 s | damage ×2.5 · range 56 · stun 1 s · Stunned 1 s | damage ×2.5 · range 56 · **count 2** · stun 1 s · Stunned 1 s · **+ jumps to further enemies** | **damage ×2.8** · range 56 · **count 4** · stun 1 s · Stunned 1 s · + jumps to further enemies · **+ builds up overload** |
+| **Blade Wave** | 4 s | damage ×2.2 · radius 14 · range 170 · count 1 · speed 280 | damage ×2.2 · **radius 20** · range 170 · count 1 · speed 280 · **+ pierces every enemy** | damage ×2.2 · radius 20 · range 170 · **count 3** · speed 280 · + pierces every enemy · **+ splits into smaller waves at the end** |
 | ★ **Overvolt** | ult bar | damage ×6 · radius 95 · stun 2 s · Shocked 3 s | damage ×6 · **radius 115** · stun 2 s · Shocked 3 s | **damage ×8** · **radius 130** · stun 2 s · Shocked 3 s · **+ triggers twice** |
 
 <details><summary>Slashes</summary>

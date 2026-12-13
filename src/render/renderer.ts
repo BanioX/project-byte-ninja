@@ -5,6 +5,7 @@
  */
 import Phaser from 'phaser';
 import type { World } from '../core/world';
+import { PICKUP_LIFE } from '../core/world';
 import type { Enemy } from '../core/entities';
 import type { FxEvent } from '../core/fx';
 import { TILE } from '../core/level';
@@ -646,7 +647,8 @@ export class Renderer {
       if (!q.alive) { if (im.visible) im.setVisible(false); continue; }
       const sx = v.vx(q.x, q.y), sy = v.vy(q.x, q.y);
       const col = q.kind === 'credits' ? P.yellow : q.kind === 'frag' ? P.violet : q.kind === 'hp' ? P.green : q.kind === 'key' ? P.orange : P.cyan;
-      im.setVisible(true).setFrame(q.kind === 'hp' ? 'fx/glowS' : 'fx/hex').setPosition(sx, sy - q.z - 4 - Math.sin(this.t * 5 + i) * 1.5).setTint(col).setDepth(sy).setRotation(q.kind === 'frag' ? this.t * 3 : 0).setScale(q.kind === 'key' ? 1.4 : 1);
+      im.setVisible(true).setFrame(q.kind === 'hp' ? 'fx/glowS' : 'fx/hex').setPosition(sx, sy - q.z - 4 - Math.sin(this.t * 5 + i) * 1.5).setTint(col).setDepth(sy).setRotation(q.kind === 'frag' ? this.t * 3 : 0).setScale(q.kind === 'key' ? 1.4 : q.pull ? 0.9 : 1.15)
+        .setAlpha(!q.pull && q.t > PICKUP_LIFE - 5 ? (Math.sin(this.t * 20) > 0 ? 1 : 0.25) : 1);
     }
     // ---- Flächen (Fähigkeiten, Warnungen)
     this.drawAreas(g, gf, dt);
