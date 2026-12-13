@@ -35,7 +35,7 @@ Schlanker Cyber-Ninja (G1), gebaut in `humanRig(BYTE_STYLE)` ([`src/art/humanoid
 
 | Teil | Umsetzung |
 |---|---|
-| **Visierhelm** | Graphit-Ellipsoid mit Glanzpunkt, vorn ein leuchtender Cyan-LED-Streifen. Die LEDs zeigen Gefühle: In den Funk-Porträts ([`src/ui/portraits.ts`](../src/ui/portraits.ts), 48×48, Byte auf 24er-Raster ×2) bilden sie Augen je Stimmung – fröhlich (Bögen), wütend (rot, schräg), traurig (blau, hängend), überrascht (Kreise), selbstsicher, besorgt, Glitch (rosa/cyan Störstreifen). |
+| **Visierhelm** | Graphit-Ellipsoid mit Glanzpunkt, vorn ein leuchtender Cyan-LED-Streifen. Die LEDs zeigen Gefühle: In den Funk-Porträts ([`src/ui/portraits.ts`](../src/ui/portraits.ts), 48×48, mit schattiertem Helm, Kapuze und Antenne) bilden sie Augen je Stimmung – fröhlich (Bögen), wütend (rot, schräg), traurig (blau, hängend), überrascht (Kreise), selbstsicher, besorgt, Glitch (rosa/cyan Störstreifen); beim Sprechen läuft eine Wellenform durchs Visier. |
 | **Headset mit Antenne** | Hörer links am Helm mit Cyan-Licht, Antennenstab nach oben, Spitze gelb leuchtend. |
 | **Kapuzen-Techjacke** | Nachtblau in drei Stufen, Kapuze hinten, Schulterpolster, Stahl-Reißverschluss. Daneben die **gelbe Blitznaht** als Zickzack (leuchtend). Ein Cyan-Kabel läuft über die Schulter. |
 | **Tech-Handschuhe** | dunkle Hände mit Cyan-Leuchtpunkt am Handrücken. |

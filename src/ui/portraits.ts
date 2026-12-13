@@ -1,7 +1,7 @@
 /**
  * Funk-Porträts (48×48 Pixel, aus Code gezeichnet), je Stimmung andere Augen, Brauen und Mund; Bild 1 = spricht, Bild 2 = blinzelt.
- * Menschen (Static, Pixel, Halvorsen) entstehen aus schattierten Formen mit Umriss: Kopf mit Wangen und Kinn, Ohren, Hals,
- * Augen mit Iris und Glanzpunkt. Byte, ECHO und das System sind Maschinen und bleiben bewusst grafisch (auf 24er-Raster, ×2).
+ * Byte und die Menschen (Static, Pixel, Halvorsen) entstehen aus schattierten Formen mit Umriss: Kopf mit Wangen und Kinn, Ohren, Hals,
+ * Augen mit Iris und Glanzpunkt; Byte mit Visierhelm und LED-Augen. ECHO und das System bleiben bewusst grafisch (24er-Raster, ×2).
  */
 import type { Speaker, Mood } from '../data/story';
 
@@ -27,7 +27,7 @@ export function portraitUrl(who: Speaker, mood: Mood = 'neutral', frame = 0): st
     pic.paint(px);
   } else {
     const px2: Px = (x, y, w, h, col) => px(x * 2, y * 2, w * 2, h * 2, col);
-    DRAW[who as 'byte' | 'echo' | 'system'](px2, mood, frame);
+    DRAW[who as 'echo' | 'system'](px2, mood, frame);
   }
   return (cache[key] = c.toDataURL());
 }
@@ -152,6 +152,61 @@ function nose(p: Pic, cx: number, y: number, len: number, skin: Ramp): void {
 }
 
 const FACES: Partial<Record<Speaker, (p: Pic, m: Mood, f: number) => void>> = {
+  byte(p, m, f) {
+    // Byte: Graphit-Visierhelm mit LED-Augen (Gefühle), Kapuze, Headset mit Antenne, Nachtblau-Jacke mit gelber Blitznaht
+    const jacket: Ramp = ['#0e1430', '#1a2350', '#2c3a78'], helm: Ramp = ['#1b1d26', '#32363f', '#5a6072'];
+    p.poly([[3, 48], [7, 39], [15, 35], [33, 35], [41, 39], [45, 48]], jacket, 24, 40, 18); // Schultern
+    p.ell(10, 40, 5, 3.5, jacket); p.ell(38, 40, 5, 3.5, jacket); // Schulterpolster
+    p.ell(24, 24, 15, 16, ['#0a0f26', '#141c40', '#22306a']); // Kapuze hinter dem Helm
+    p.poly([[17, 33], [31, 33], [30, 40], [24, 43], [18, 40]], ['#0e1430', '#141c40', '#1a2350'], 24, 37, 8); // hoher Kragen
+    p.line(24, 34, 24, 47, '#5a6070'); // Reißverschluss
+    // Blitznaht links (Zickzack) und Cyan-Kabel über die rechte Schulter
+    const Y = '#ffd23f';
+    p.line(13, 37, 16, 40, Y); p.line(16, 40, 13, 43, Y); p.line(13, 43, 16, 46, Y); p.line(16, 46, 15, 47, Y);
+    p.line(33, 36, 37, 39, '#18a8d8'); p.line(37, 39, 40, 44, '#18a8d8'); p.set(40, 45, '#3ff0ff');
+    // Helm
+    p.ell(24, 21, 12, 13.5, helm);
+    p.line(16, 11, 19, 9, '#8b93a8'); p.line(15, 13, 16, 12, '#8b93a8'); p.set(19, 10, '#c8ccd8'); p.set(20, 9, '#c8ccd8'); // Glanz
+    p.line(13, 27, 16, 32, helm[0]); p.line(35, 27, 32, 32, helm[0]); // Kinnteil
+    p.rect(19, 30, 10, 1, '#3d414e'); p.rect(21, 32, 6, 1, '#3d414e'); // Lüftungsschlitze
+    // Visier: dunkles Glas, Spiegelung oben links, Lichtkante unten
+    p.ell(24, 21.5, 10.5, 5.5, ['#05060c', '#070a14', '#0e1628'], -0.2);
+    p.line(16, 18, 19, 17, '#1e2a48'); p.line(15, 19, 16, 19, '#1e2a48');
+    p.line(17, 27, 31, 27, '#18a8d8');
+    p.line(35, 17, 35, 25, '#46506a'); p.line(34, 14, 34, 16, '#46506a'); // Kantenlicht rechts
+    // LED-Augen
+    const col = m === 'angry' ? ['#ff3355', '#7a1426'] : m === 'sad' ? ['#3f8cff', '#173a78'] : ['#3ff0ff', '#11506a'];
+    const E: Record<string, string[]> = {
+      neutral: ['......', '######', '######', '......'],
+      happy: ['.####.', '##..##', '#....#', '......'],
+      angry: ['##....', '.###..', '..####', '......'],
+      sad: ['...###', '.####.', '##....', '......'],
+      surprised: ['.####.', '#....#', '#....#', '.####.'],
+      worried: ['....##', '..###.', '###...', '......'],
+      smug: ['......', '######', '......', '......'],
+      blink: ['......', '......', '######', '......'],
+    };
+    const led = (x0: number, rows: string[], mirror: boolean): void => {
+      const pts: [number, number][] = [];
+      rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === '#') pts.push([x0 + (mirror ? 5 - i : i), 19 + j]); }));
+      for (const [x, y] of pts) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.set(x + dx, y + dy, col[1]); // Schein
+      for (const [x, y] of pts) p.set(x, y, col[0]);
+    };
+    if (m === 'glitch') {
+      for (let i = 0; i < 9; i++) { const y = 18 + ((i * 3 + f) % 8), x = 15 + ((i * 11 + f * 5) % 16); p.rect(x, y, 3 + (i % 3), 1, i % 2 ? '#ff2f6e' : '#3ff0ff'); }
+    } else {
+      const k = f === 2 ? 'blink' : m in E ? m : 'neutral';
+      led(16, E[k], false);
+      led(26, m === 'smug' && f !== 2 ? ['....##', '..####', '####..', '......'] : E[k], true);
+    }
+    // Sprechen: Wellenform im Visier
+    if (f === 1 && m !== 'glitch') [1, 2, 1, 2, 2, 1, 2].forEach((h, i) => p.rect(21 + i, 27 - h, 1, h, col[0]));
+    // Headset links mit Licht, Antenne mit leuchtender Spitze
+    p.ell(11.5, 22, 2.5, 4.5, ['#17181f', '#3d414e', '#6a7080']);
+    p.set(11, 22, '#3ff0ff'); p.set(11, 23, '#3ff0ff');
+    p.line(11, 17, 11, 4, '#8b93a8'); p.line(12, 17, 12, 8, '#5a6070');
+    p.ell(11.5, 3, 1.6, 1.6, f === 1 ? '#fff27a' : Y);
+  },
   static(p, m, f) {
     // Funker Static: junger Hacker, wilde orange Haare, Brille auf der Stirn, Kopfhörer mit Mikro, Sommersprossen, blaue Jacke
     const skin: Ramp = ['#b97553', '#dda07a', '#f2c49c'], hair: Ramp = ['#b4461a', '#ff7f2a', '#ffb35c'], jacket: Ramp = ['#1e3a8a', '#3a6cff', '#7099ff'];
@@ -236,30 +291,8 @@ const FACES: Partial<Record<Speaker, (p: Pic, m: Mood, f: number) => void>> = {
   },
 };
 
-/** Maschinen auf 24er-Raster (werden ×2 gezeichnet) */
-const DRAW: Record<'byte' | 'echo' | 'system', (px: Px, m: Mood, f: number) => void> = {
-  byte(px, m, f) {
-    // Antenne, Kapuze, Visier mit LED-Augen
-    px(17, 1, 1, 5, '#8b93a8'); px(16, 0, 3, 2, f ? '#ffd23f' : '#3ff0ff');
-    px(5, 4, 14, 3, '#1a2350'); px(3, 6, 18, 14, '#1a2350'); px(2, 10, 2, 12, '#141c40'); px(20, 10, 2, 12, '#141c40');
-    px(6, 8, 12, 11, '#2a2d36'); // Gesichtsmaske
-    px(5, 10, 14, 5, '#05060c'); // Visier
-    px(3, 9, 2, 6, '#3d414e'); px(19, 9, 2, 6, '#3d414e'); // Headset
-    const L = (x: number, y: number) => px(x, y, 1, 1, m === 'angry' ? '#ff3355' : m === 'sad' ? '#3f8cff' : '#3ff0ff');
-    switch (m) {
-      case 'happy': L(7, 12); L(8, 11); L(9, 12); L(14, 12); L(15, 11); L(16, 12); break;
-      case 'angry': L(7, 11); L(8, 12); L(9, 13); L(16, 11); L(15, 12); L(14, 13); break;
-      case 'sad': L(7, 13); L(8, 12); L(9, 12); L(14, 12); L(15, 12); L(16, 13); break;
-      case 'surprised': px(7, 11, 3, 3, '#3ff0ff'); px(8, 12, 1, 1, '#05060c'); px(14, 11, 3, 3, '#3ff0ff'); px(15, 12, 1, 1, '#05060c'); break;
-      case 'smug': L(7, 12); L(8, 12); L(9, 12); L(14, 12); L(15, 12); L(16, 11); break;
-      case 'worried': L(7, 12); L(8, 13); L(9, 13); L(14, 13); L(15, 13); L(16, 12); break;
-      case 'glitch': for (let i = 0; i < 6; i++) px(6 + ((i * 5 + f * 3) % 12), 11 + (i % 3), 2, 1, i % 2 ? '#ff2f6e' : '#3ff0ff'); break;
-      default: px(7, 12, 3, 1, '#3ff0ff'); px(14, 12, 3, 1, '#3ff0ff');
-    }
-    if (f && m !== 'glitch') px(5, 10 + (f % 5), 14, 1, 'rgba(63,240,255,0.25)');
-    // Blitznähte am Kragen
-    px(4, 20, 16, 4, '#1a2350'); px(8, 20, 1, 2, '#ffd23f'); px(9, 21, 1, 2, '#ffd23f'); px(15, 20, 1, 2, '#ffd23f'); px(14, 21, 1, 2, '#ffd23f');
-  },
+/** ECHO und System auf 24er-Raster (werden ×2 gezeichnet) */
+const DRAW: Record<'echo' | 'system', (px: Px, m: Mood, f: number) => void> = {
   echo(px, m, f) {
     // ECHO: Ring aus Magenta, inneres Auge, Glitch-Streifen; wird menschlicher (sad/happy zeigen Mund)
     for (let a = 0; a < 32; a++) { const t = (a / 32) * Math.PI * 2; px(Math.round(12 + Math.cos(t) * 8), Math.round(12 + Math.sin(t) * 8), 1, 1, a % 4 === f % 4 ? '#ffffff' : '#ff2f6e'); }
