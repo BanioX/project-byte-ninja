@@ -1,4 +1,4 @@
-# Prüft jeden Push und Pull Request: Typen, Unit-Tests, Build, Wiki passt zu den Spieldaten.
+# Prüft jeden Push und Pull Request: Typen, Unit-Tests, Build, Wiki passt zu den Spieldaten, Browser-Tests.
 name: ci
 on:
   push:
@@ -22,6 +22,9 @@ jobs:
       # Wiki muss zu den Spieldaten passen: npm run wiki ausführen und mitcommitten
       - run: npm run wiki:check
         if: hashFiles('scripts/wiki.ts') != ''
+      # Browser-Tests gegen den Build (Chromium mit Software-WebGL)
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         with:
           name: web

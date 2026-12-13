@@ -372,7 +372,8 @@ export class World {
       if (pk === 'stormAura' && p.combo >= pv && this.rng.chance(0.3)) { const o = this.nearest(e.x, e.y, 70, (x) => x !== e && this.targetable(x)); if (o) { this.fx.emit('chain', e.x, e.y, 0, 0, '', 0xffd84a, 10, o.x, o.y); this.hitEnemy(o, { kind: 'skill', mult: 0.6, dir: 0, x: e.x, y: e.y, status: 'shock', statusT: 1.5 }); } }
     }
     const fxType = crit ? 'crit' : 'hit';
-    this.fx.emit(fxType, e.x, e.y, h.dir, dmg, h.kind, h.color ?? 0, e.z + 8, 0, 0, e.idx);
+    // angezeigt wird höchstens das restliche Leben (Ausschaltungen und Ult zeigen sonst Zahlen wie 19602)
+    this.fx.emit(fxType, e.x, e.y, h.dir, e.hp < 0 ? Math.max(1, dmg + e.hp) : dmg, h.kind, h.color ?? 0, e.z + 8, 0, 0, e.idx);
     // Stil, Combo, Ult
     if (h.kind !== 'dot') {
       p.combo++; p.comboT = p.stats.comboKeep; p.maxCombo = Math.max(p.maxCombo, p.combo);

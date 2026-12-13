@@ -4,9 +4,10 @@
  */
 import Phaser from 'phaser';
 import { World, DIFFICULTIES, type WorldOpts } from '../core/world';
+import { sessionEnded, sessionResult } from '../core/session';
 import { generateLevel, type GenOpts } from '../core/levelgen';
 import { WaveDirector, type WaveSpec } from '../core/waves';
-import { MissionRules, rateMission, type RulesSpec } from '../core/objectives';
+import { MissionRules, type RulesSpec } from '../core/objectives';
 import { emptyIntent, type Intent } from '../core/intent';
 import { Renderer, defaultRenderSettings, type RenderSettings } from '../render/renderer';
 import { Input } from '../input/input';
@@ -41,6 +42,8 @@ export interface RunConfig {
   render?: RenderSettings;
   /** Bot spielt (Anziehungsmodus, Tests, Trailer) */
   bot?: boolean;
+  /** Stresstest: hält ständig so viele Gegner am Leben (?stress) */
+  stress?: number;
   /** Tastenbelegung aus den Einstellungen */
   keys?: Record<string, string[]>;
   colorblind?: boolean;
@@ -65,6 +68,7 @@ export class RunScene extends Phaser.Scene {
   input2!: Input;
   hud!: Hud;
   cfg!: RunConfig;
+  private tmp = [0, 0];
   director: WaveDirector | null = null;
   rules!: MissionRules;
   bot: Bot | null = null;
@@ -156,10 +160,20 @@ export class RunScene extends Phaser.Scene {
   fast(s: number): void { const n = Math.round(s / STEP); for (let i = 0; i < n; i++) this.tick(this.intent); }
 
   private tick(intent: Intent): void {
-    if (this.bot) intent = this.bot.think(this.world, STEP);
+    if (this.bot) { this.bot.goal = this.rules.target(); intent = this.bot.think(this.world, STEP); }
     this.world.step(STEP, intent);
     this.rules.update(STEP * this.world.slow);
+    if (this.cfg.stress) this.fillStress(this.cfg.stress);
     if (!this.ended) this.checkEnd();
+  }
+
+  /** Stresstest: fehlende Gegner an freien Stellen ringsum nachsetzen (höchstens 6 je Schritt) */
+  private fillStress(n: number): void {
+    const w = this.world, ids = ['swarm', 'homebot', 'guard', 'bomber', 'copier', 'shieldbearer'];
+    for (let k = 0; k < 6 && w.alive < n; k++) {
+      const a = w.rng.range(0, Math.PI * 2), r = w.rng.range(120, 320);
+      if (w.level.freeNear(w.player.x + Math.cos(a) * r, w.player.y + Math.sin(a) * r, 40, this.tmp, () => w.rng.next())) w.spawnEnemy(ids[w.rng.int(0, ids.length - 1)], this.tmp[0], this.tmp[1], { spawnT: 0.3 });
+    }
   }
 
   /** Pause umschalten (Menü über dem Spiel) */
@@ -174,14 +188,13 @@ export class RunScene extends Phaser.Scene {
   }
 
   private checkEnd(): void {
-    const w = this.world, p = w.player;
+    const w = this.world;
     const ru = this.rules;
-    const lose = ru.lose && (p.state !== 'dead' || p.st > 1.6);
-    const win = ru.win;
-    if (!lose && !win) return;
+    const end = sessionEnded(w, ru);
+    if (!end) return;
+    const win = end === 'win';
     this.ended = true;
-    const rate = rateMission({ type: ru.spec.type, time: ru.timer, par: ru.spec.par, dmgTaken: p.dmgTaken, maxHp: p.maxHp, style: p.styleTotal, maxCombo: p.maxCombo, alarms: w.alarms, detected: w.detected, takedowns: p.takedowns, kills: w.kills });
-    const r: RunResult = { win: !!win, why: ru.loseWhy, time: ru.timer, kills: w.kills, maxCombo: p.maxCombo, style: p.styleTotal, perfects: p.perfects, finishers: p.finishers, takedowns: p.takedowns, dmgTaken: p.dmgTaken, alarms: w.alarms, detected: w.detected, copies: w.copiesMade, copiesStopped: w.copiesStopped, swaps: p.swaps, gadgets: p.gadgetUses, rank: win ? rate.rank : 'D', score: win ? rate.score : 0, wave: ru.done, dashes: p.dashes, hacks: p.hacks, launches: p.launches, airHits: p.airHitsTotal, ults: p.ults, useKatana: [p.katanas[0]?.use ?? 0, p.katanas[1]?.use ?? 0], seen: [...new Set(w.enemies.filter((e) => e.def).map((e) => e.def.id))] };
+    const r: RunResult = sessionResult(w, ru, win);
     if (win) { this.hud.showBanner(t('run.clear'), t('run.rank', { r: r.rank }), 2400); audio.sfx('victory'); w.player.state = 'victory'; }
     else { this.hud.showBanner(t('run.down'), ru.loseWhy ? t(ru.loseWhy) : '', 2400); audio.sfx('fail'); }
     this.endAt = performance.now() + 2200; this.endResult = r;

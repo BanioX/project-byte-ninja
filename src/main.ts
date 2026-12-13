@@ -36,7 +36,7 @@ async function boot(): Promise<void> {
       mode: 'waves',
       katanas: [KATANAS[Number(params.get('k1') ?? 0)], KATANAS[Number(params.get('k2') ?? 2)]].map((def) => ({ def, evo: Number(params.get('evo') ?? 0), cd: [0, 0] as [number, number], use: 0 })),
       gadgets: ['emp', 'decoy'].map((id) => ({ def: gadgetById(id), level: 1, charges: gadgetById(id).charges[0], cd: gadgetById(id).cd[0] })),
-      waves: ARENA_WAVES, loopWaves: params.has('endless'), bot: params.has('bot'),
+      waves: ARENA_WAVES, loopWaves: params.has('endless'), bot: params.has('bot'), stress: params.has('stress') ? 150 : 0,
       // Test-Einsätze: ?type=stealth&goal=cut, ?type=defense, ?type=race, ?type=chase
       ...(params.get('type') ? {
         mode: params.get('type') as RunConfig['mode'],

@@ -31,8 +31,8 @@ function chain(speed: number, reach: number, arcAdd: number, o: { heavy?: Partia
 
 export const KATANAS: KatanaDef[] = [
   {
-    id: 'shortcircuit', rarity: 0, dmg: 10, speed: 1, reach: 1, crit: 0.05, blade: 'straight',
-    ...chain(1, 1, 0),
+    id: 'shortcircuit', rarity: 0, dmg: 13, speed: 1, reach: 1, crit: 0.05, blade: 'straight',
+    ...chain(1, 1, 20),
     passive: { kind: 'stunEvery', v: [6, 5, 4] },
     skills: [
       { id: 'shockSlash', kind: 'shockSlash', cd: 5, base: { dmg: 2.2, range: 56, stun: 1.0, count: 0, status: 'stun', statusT: 1 }, evo: [{ count: 2, flags: ['chain'] }, { count: 4, dmg: 2.8, flags: ['chain', 'overload'] }] },

@@ -62,7 +62,7 @@ export function tickStatus(w: World, e: Enemy, dt: number): void {
   if (e.marked > 0) e.marked -= dt;
   if (e.reset > 0) e.reset -= dt;
   if (e.flash > 0) e.flash -= dt;
-  if (e.a > 0) e.a -= dt; // Schild aus (EMP)
+  if (e.a > 0 && e.def.ai !== 'hostage') e.a -= dt; // Schild aus (EMP); bei Geiseln heißt a > 0 „befreit“
   if (e.hacked > 0) { e.hacked -= dt; if (e.hacked <= 0) e.target = -1; }
   if (e.shock > 0) {
     e.shock -= dt;

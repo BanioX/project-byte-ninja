@@ -36,7 +36,7 @@ Alle offenen Punkte der Vorgabe wurden hier entschieden, mit Begründung. Neuest
 | # | Entscheidung | Warum |
 |---|---|---|
 | G1 | **Byte**: schlanker Cyber-Ninja, geschlossener Visierhelm mit LED-Anzeige (Gefühle/Zustände), Headset mit Antenne, Kapuzen-Techjacke mit gelben Blitznähten, Tech-Handschuhe, Stiefel mit Dash-Düsen. Farben Nachtblau, Graphit, Cyan, Gelb. | Eigene Figur; das Stimmungsbild diente nur für Farbwelt und Silhouette, keine Nummern, Logos oder Details daraus. |
-| G2 | **Gegner-Farbcode**: ECHO-Rosa/Magenta für alle Kopien, Elite mit gelbem Rand. | Freund/Feind auf einen Blick, auch bei Farbschwäche (zusätzlich Form und Umriss). |
+| G2 | **Gegner-Farbcode**: ECHO-Rosa/Magenta für alle Kopien, Elite leuchtet in der Farbe ihres Affixes und hat einen orangen Lebensbalken (Gelb bleibt Byte vorbehalten). | Freund/Feind auf einen Blick, auch bei Farbschwäche (zusätzlich Form und Umriss). |
 | G3 | **Katanas sind alle elektrisch blau-nah, aber farbcodiert** nach Seltenheit: Himmelblau (Gewöhnlich), Türkis (Ungewöhnlich), Kobalt (Selten), Violett (Episch), Gold (Legendär), Neonrosa (Mythisch), Weißblitz (Singulär). Dazu je eigene Klingenform (gerade, breit, gezackt, Sichel, Krone, gespalten, Leere). | Die Vorgabe „Klingen aus blauer Elektrizität“ bleibt erkennbar, Seltenheit liest man trotzdem an Farbe und Form. |
 
 ## Kampagne und Menüs (Meilenstein 6)
@@ -93,3 +93,18 @@ Alle offenen Punkte der Vorgabe wurden hier entschieden, mit Begründung. Neuest
 | P2 | **Leistungsziel gemessen an der Logik**: 150 Gegner kosten im Schnitt ~1 ms pro Schritt (95 % unter 2,3 ms, Desktop). Ein Mittelklasse-Handy ist etwa 3–4× langsamer, das bleibt im 16-ms-Rahmen von 60 FPS. Partikel sind gedeckelt (1 400), Objekte werden wiederverwendet. | Headless-Browser rendern per Software und taugen nicht für FPS-Messungen; die Logik ist der planbare Teil. |
 | P3 | **Lecktest**: 2 Minuten Stresstest mit Bot ohne Wachstum von Speicher, Szenenobjekten oder DOM. | Vorgabe „keine Lecks“. |
 | P4 | **Werte aus getöteten Gegnern werden vor dem Nachspawnen gesichert.** Gegnerplätze werden sofort wiederverwendet (Pool), sonst überschreibt ein neuer Gegner die Daten des alten mitten in der Auswertung. | Behob einen Absturz beim Zerfallen von Splittern. |
+
+## Prüfung, Balance und Veröffentlichung (Meilenstein 10)
+
+| # | Entscheidung | Warum |
+|---|---|---|
+| Q1 | **Gemeinsamer Einsatzaufbau** (`src/core/session.ts`): Spiel und Balance-Simulation bauen Einsätze mit demselben Code (Startwerte, Regeln, Ende, Ergebnis). | Die Simulation misst sonst ein anderes Spiel als das, was man spielt. |
+| Q2 | **Der Bot spielt alle Einsatzarten** über ein Wegefeld (Breitensuche von Ziel aus, Türen sind begehbar und werden gehackt). Gegner hinter Wänden zählen für ihn als weit weg. Er schleicht nicht bewusst. | Die Vorgabe verlangt eine Balance-Simulation über das ganze Spiel. Echtes Schleichen nachzubauen lohnt nicht; Schleich-Wertungen sind deshalb eher zu schlecht. |
+| Q3 | **Balance-Ziele** in `docs/BALANCE.md`: Kampagne mit dem Bot durchspielbar (≥ 75 % der Läufe), 60–95 % der Story-Einsätze beim ersten Versuch, Wächter 0:45–6:00, keine Klinge mehr als ±35 % vom Median, höhere Schwierigkeit gewinnt nicht öfter, Endlos-Netz Welle 8+. | Messbar und automatisch prüfbar. Ziele mit ⚠️ markiert die Simulation selbst. |
+| Q4 | **Wächter ab Akt 3 mit viel mehr Leben** (36 000–68 000 statt 4 200–6 800). | Byte wird über Talente, Evolutionen und Implantate pro Akt deutlich stärker; die alten Werte hielten nur 15–30 s. Gemessen im echten Kampagnenverlauf, nicht nur mit einem Muster-Spielstand. |
+| Q5 | **Kurier-Leben wächst mit Akt²** und die Startklinge bekommt mehr Schaden und einen breiteren Bogen. | Verfolgungen dauerten im 4. Akt 4 s; die Startklinge lag 40 % hinter dem Median. |
+| Q6 | **Behobene Fehler aus der Simulation**: befreite Geiseln blieben nur 1 s befreit (Feld wurde als Zeitgeber heruntergezählt); das Zielsymbol sprang zwischen zwei gleich weit entfernten Zielen (jetzt bleibt das Ziel, bis es erledigt ist); der Wellenzähler im Endlos-Netz begann nach 10 Wellen wieder bei 1. | Jeweils mit Unit-Test abgesichert. |
+| Q7 | **Schadenszahlen zeigen höchstens das restliche Leben.** | Ausschaltungen und Ult zeigten sonst Zahlen wie 19 602, die nichts aussagen. |
+| Q8 | **Browser-Tests** (Playwright, Software-WebGL) laufen in der CI: ganzer Ablauf Titel → Einsatz → Auswertung → Karte → Neuladen, Einstellungen, Bot-Arena, Stresstest mit 150 Gegnern, Handy hochkant mit Touch-Steuerung; jeder Test verlangt null Konsolenfehler. `?stress` hält dafür ständig 150 Gegner am Leben. | Vorgabe „keine Konsolenfehler“, ohne Grafikkarte prüfbar. |
+| Q9 | **Doku aus dem Code**: `docs/DESIGN.md` und das Wiki (DE/EN, 46 Bilder aus der echten Grafik-Pipeline) werden erzeugt; ändert sich ein Muster im Code, bricht die Erzeugung ab statt alte Zahlen zu drucken. Die CI vergleicht das Wiki inhaltlich, Bilder nach Pixeldaten. | Werte und Doku können nicht auseinanderlaufen. |
+| Q10 | **Trailer aus dem echten Spiel** Bild für Bild mit virtueller Uhr (30 Bilder/s, auch ohne Grafikkarte flüssig), Musik und Geräusche offline aus der Spiel-Audio-Engine, Schnitt mit ffmpeg. MP4 1080p plus kurze GIF und animiertes WebP für die README. | Vorgabe Trailer 60–90 s; keine fremden Aufnahmen oder Assets. |

@@ -17,6 +17,8 @@ export interface WaveSpec {
 
 export class WaveDirector {
   wave = -1;
+  /** gestartete Wellen insgesamt (im Endlos-Modus läuft die Liste mehrfach durch) */
+  count = 0;
   t = 0;
   done = false;
   /** noch zu spawnen (gestaffelt) */
@@ -48,12 +50,13 @@ export class WaveDirector {
       if (!this.loop) { this.done = true; return; }
       this.wave = 0;
     }
+    this.count++;
     const spec = this.waves[this.wave];
     const scale = 1 + (this.loop ? Math.floor(w.time / 60) * 0.15 : 0);
     for (const [id, n] of spec.groups) for (let i = 0; i < Math.round(n * scale); i++) this.queue.push({ id, elite: w.rng.chance((spec.elite ?? 0) + w.infection * 0.15) });
     // mischen, damit Arten gemeinsam auftauchen
     for (let i = this.queue.length - 1; i > 0; i--) { const j = w.rng.int(0, i); [this.queue[i], this.queue[j]] = [this.queue[j], this.queue[i]]; }
-    w.fx.emit('text', w.player.x, w.player.y, 0, this.wave + 1, 'wave');
+    w.fx.emit('text', w.player.x, w.player.y, 0, this.count, 'wave');
   }
   private spawnOne(w: World, id: string, elite: boolean): void {
     const pts = w.level.markersOf('spawn');

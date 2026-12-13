@@ -69,6 +69,7 @@ export class MissionRules {
   private reinforceT = 0;
   private reinforcements = 0;
   hostages: number[] = [];
+  private lastGoal: Marker | null = null;
   bossId = -1;
 
   constructor(readonly w: World, readonly spec: RulesSpec) {}
@@ -99,7 +100,7 @@ export class MissionRules {
         // Kurier flieht mit dem ECHO-Paket, Begleitschutz hält Byte auf
         const far = this.farMarker('spawn');
         const e = w.spawnEnemy('courier', far.x, far.y, { spawnT: 0 });
-        if (e) { this.targetId = e.idx; e.alert = 2; e.hp = e.maxHp = e.maxHp * (1 + act * 0.6); }
+        if (e) { this.targetId = e.idx; e.alert = 2; e.hp = e.maxHp = e.maxHp * (1 + act * act * 0.6); } // Byte wird pro Akt deutlich stärker
         this.director = new WaveDirector(buildWaves(s.mix, 99, act, w.rng.int(1, 1e6)).map((v) => ({ ...v, delay: 14 })), true);
         this.limit = s.size;
         this.need = 1;
@@ -182,7 +183,7 @@ export class MissionRules {
         this.done = Math.max(0, this.director!.wave);
         if (this.director!.done && w.alive === 0) this.win = true;
         break;
-      case 'endless': this.done = this.director!.wave + 1; break;
+      case 'endless': this.done = this.director!.count; break;
       case 'defense': {
         // Echos am Kern saugen Daten ab
         let near = 0;
@@ -273,8 +274,12 @@ export class MissionRules {
         const kind = goal === 'steal' ? 'core' : goal === 'cut' ? 'terminal' : goal === 'sabotage' ? 'panel' : '';
         const p = w.player;
         if (goal === 'rescue') { let best: { x: number; y: number } | null = null, bd = 1e12; for (const i of this.hostages) { const e = w.enemies[i]; if (e.alive && e.a <= 0) { const d = dist2(e.x, e.y, p.x, p.y); if (d < bd) { bd = d; best = e; } } } return best; }
+        // Das gewählte Ziel bleibt, bis es erledigt ist: Luftlinie und Weg um Wände herum weichen stark ab, sonst springt der Zielpfeil hin und her
+        const open = (m: Marker | null) => !!m && m.data !== 'hacked' && m.data !== 'taken';
+        if (open(this.lastGoal) && this.lastGoal!.kind === kind) return this.lastGoal;
         let best: Marker | null = null, bd = 1e12;
-        for (const m of L.markersOf(kind)) if (m.data !== 'hacked' && m.data !== 'taken') { const d = dist2(m.x, m.y, p.x, p.y); if (d < bd) { bd = d; best = m; } }
+        for (const m of L.markersOf(kind)) if (open(m)) { const d = dist2(m.x, m.y, p.x, p.y); if (d < bd) { bd = d; best = m; } }
+        this.lastGoal = best;
         return best;
       }
     }

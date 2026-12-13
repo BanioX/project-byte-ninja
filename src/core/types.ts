@@ -103,8 +103,6 @@ export interface GadgetDef {
   power: [number, number, number];
   radius: [number, number, number];
   dur: [number, number, number];
-  price: number;
-  upCost: [number, number];
   stealth?: boolean;
 }
 

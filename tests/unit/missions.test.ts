@@ -23,6 +23,12 @@ describe('Einsätze', () => {
     for (let k = 0; k < 4000 && !r.win; k++) { step(1); for (const e of w.enemies) if (e.alive && e.spawnT <= 0) w.killEnemy(e, 0); }
     expect(r.win).toBe(true);
   });
+  it('Endlos: der Wellenzähler läuft über das Ende der Wellenliste hinaus weiter', () => {
+    const { w, r, step } = mk({ type: 'endless', size: 99, mix: [['swarm', 1]], par: 600, waves: [{ groups: [['swarm', 1]] }, { groups: [['swarm', 1]] }] });
+    w.player.hp = w.player.maxHp = 1e9;
+    for (let k = 0; k < 6000 && r.done < 5; k++) { step(1); for (const e of w.enemies) if (e.alive && e.spawnT <= 0) w.killEnemy(e, 0); }
+    expect(r.done).toBeGreaterThanOrEqual(5);
+  });
   for (const goal of ['steal', 'cut', 'sabotage', 'rescue'] as const) {
     it(`Schleichen (${goal}): Ziel erfüllen, dann Ausgang`, () => {
       const { w, r, step } = mk({ type: 'stealth', goal, size: 2, mix: [['guard', 1]], par: 120 }, 'stealth', 9);
@@ -32,6 +38,8 @@ describe('Einsätze', () => {
       const L = w.level;
       if (goal === 'rescue') {
         for (const i of r.hostages) { const h = w.enemies[i]; teleport(w, h.x + 10, h.y); step(2); expect(tryInteract(w)).toBe(true); step(5); }
+        step(180); // befreite Geiseln bleiben befreit (a ist bei Geiseln kein Zeitgeber)
+        for (const i of r.hostages) expect(w.enemies[i].a, 'Geisel bleibt befreit').toBeGreaterThan(0);
       } else {
         const kind = goal === 'steal' ? 'core' : goal === 'cut' ? 'terminal' : 'panel';
         for (const m of L.markersOf(kind)) { teleport(w, m.x + 8, m.y); step(1); expect(tryInteract(w), kind).toBe(true); step(70); }
