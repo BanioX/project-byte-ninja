@@ -46,6 +46,8 @@ test('Titel, neues Spiel, erster Einsatz, Auswertung, Karte', async ({ page }) =
   expect(hp).toBeGreaterThan(0);
   // Sieg erzwingen, Auswertung erscheint
   await page.evaluate(() => { const s = (window as unknown as BN).bn.scene; s.rules.win = true; s.fast(0.1); });
+  // Die Auswertung kommt nach 2,2 s Echtzeit; auf langsamen Rechnern dauert das länger. Funksprüche dazwischen wegklicken.
+  for (let i = 0; i < 60 && !(await page.locator('.brief-foot .btn').count()); i++) { await skipRadio(page); await page.waitForTimeout(500); }
   await expect(page.locator('.brief-foot .btn').first()).toBeVisible({ timeout: 15_000 });
   await page.locator('.brief-foot .btn').first().click();
   await page.waitForTimeout(800);
