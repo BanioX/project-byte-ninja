@@ -4,3 +4,4 @@ Eine Bibliothek kleiner Retro-Spiele für itch.io. Thema: „Verlassene Programm
 
 - [Prompt: virale Retro-Spiele vergleichen und Spiele planen](docs/prompt-virale-retro-spiele.md)
 - [Analyse und Plan für 10 Spiele](docs/spieleplan.md)
+- [Werkzeuge, Technik-Stand und geprüfte GitHub-Repos](docs/werkzeuge.md)

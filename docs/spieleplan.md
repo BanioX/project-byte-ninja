@@ -1,6 +1,6 @@
 # Byte Ninja: Analyse und Plan für 10 itch.io-Spiele
 
-Ergebnis des Prompts in [`prompt-virale-retro-spiele.md`](prompt-virale-retro-spiele.md), mit den Standardwerten: 1 Person mit KI-Unterstützung, Phaser 3 + TypeScript + Vite, Grafik und Ton aus Code, Deutsch und Englisch, 2 bis 8 Wochen je Spiel.
+Ergebnis des Prompts in [`prompt-virale-retro-spiele.md`](prompt-virale-retro-spiele.md), mit den Standardwerten: 1 Person mit KI-Unterstützung, Phaser 4.3 + TypeScript 7 + Vite 8 (Details und Bibliotheken in [`werkzeuge.md`](werkzeuge.md)), Grafik und Ton aus Code, Deutsch und Englisch, 2 bis 8 Wochen je Spiel.
 
 Alle Titel sind **Arbeitstitel**. Vor der Veröffentlichung auf itch.io und im Netz prüfen, ob der Name schon vergeben ist.
 
@@ -212,13 +212,15 @@ Ein gemeinsames Paket (z. B. `packages/core`), das aus Chipstorm herausgelöst w
 |---|---|---|
 | `boot` | Pixelgenaue Skalierung, Vollbild, Fokus im itch.io-Rahmen | neu |
 | `input` | Tastatur, Gamepad, Touch, ein Knopf als Sonderfall | aus Chipstorm |
-| `art` | Paletten, Pixel-Sprites aus Code, 1-Bit-Schraffur, Röhren-Effekt | aus Chipstorm erweitern |
-| `audio` | Synthesizer, Geräusche, Text-Brabbeln | aus Chipstorm |
+| `art` | Paletten, Pixel-Sprites aus Code, 1-Bit-Schraffur; Röhren-Look über Phaser-4-Filter (`Threshold`, `Quantize`, `GradientMap`, `Barrel`, `Vignette`) | aus Chipstorm erweitern |
+| `audio` | Synthesizer, Geräusche, Text-Brabbeln; ZzFX für schnelle Effekte | aus Chipstorm + ZzFX |
+| `story` | Dialoge mit Entscheidungen, DE/EN | inkjs |
 | `save` | Spielstand mit Version und `migrate()` | aus Chipstorm |
 | `i18n` | `t('…')`, Deutsch und Englisch | aus Chipstorm |
 | `daily` | Datum → Seed, gleicher Lauf für alle | neu |
 | `share` | Ergebnis als Text (Emoji) und als PNG-Karte | neu |
 | `byte` | Anzeige des versteckten Bytes je Spiel (siehe unten) | neu |
+| Veröffentlichen | Upload nach itch.io aus GitHub Actions | butler + setup-butler |
 
 ### Der rote Faden: zehn verlorene Bytes
 

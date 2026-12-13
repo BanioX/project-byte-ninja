@@ -20,7 +20,10 @@ auf itch.io eignen. Die Spiele bilden zusammen eine Spiele-Bibliothek namens
 
 # Rahmen
 - Team: {{TEAM (1 Person mit KI-Unterstützung)}}
-- Technik: {{TECHNIK (Phaser 3, TypeScript, Vite; Web-Build zuerst, Desktop optional)}}
+- Technik: {{TECHNIK (Phaser 4.3, TypeScript 7, Vite 8, Node 24; Web-Build zuerst, Desktop optional)}}
+  Nur Phaser-4-APIs verwenden (Filter statt preFX/postFX, setTintMode statt setTintFill,
+  Vector2 statt Geom.Point). Bibliotheken nur, wenn sie 2025/2026 gepflegt sind und eine
+  freie Lizenz haben; nenne Version und Lizenz.
 - Grafik und Ton entstehen aus Code (Pixel-Art per Programm, Synthesizer-Sound),
   keine gekauften oder fremden Assets.
 - Umfang je Spiel: {{UMFANG (2 bis 8 Wochen bis zur ersten spielbaren Version)}}
