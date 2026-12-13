@@ -2,7 +2,8 @@
 
 <p align="center">
   <a href="https://byte-ninja.hyseni-alban.workers.dev"><img alt="Im Browser spielen" src="https://img.shields.io/badge/jetzt%20spielen-im%20Browser-3ff0ff?style=for-the-badge"></a>
-  <a href="../../actions/workflows/ci.yml"><img alt="CI" src="../../actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/BanioX/project-byte-ninja/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/BanioX/project-byte-ninja/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/BanioX/project-byte-ninja/wiki"><img alt="Wiki" src="https://img.shields.io/badge/Wiki-DE%20%C2%B7%20EN-ff3fa4"></a>
   <img alt="Phaser 4" src="https://img.shields.io/badge/Phaser-4.3-ffd84a">
   <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-3178c6">
   <img alt="PWA" src="https://img.shields.io/badge/PWA-offline-5a2ea6">
@@ -51,7 +52,7 @@ Alles im Spiel entsteht aus Code: Figuren, Stadt, Effekte, Musik und Geräusche.
 | Ton | Synthwave aus dem eigenen Synthesizer, 10 Stücke, Geräusche und Funk-Stimmen aus Code |
 | Komfort | Deutsch und Englisch, Textgröße, Farbschwäche-Modus, ruhiger Modus, Effekte einzeln abschaltbar, 3 Spielstände mit Export |
 
-Alle Zahlen und Werte stehen im erzeugten [Design-Dokument](docs/DESIGN.md), für Spieler aufbereitet im [Wiki](wiki/README.md) (Deutsch und Englisch, mit Bildern).
+Alle Zahlen und Werte stehen im erzeugten [Design-Dokument](docs/DESIGN.md), für Spieler aufbereitet im [Wiki](https://github.com/BanioX/project-byte-ninja/wiki) (Deutsch und Englisch, mit Bildern; dieselben Seiten liegen auch im Ordner [`wiki/`](wiki/README.md)).
 
 ## Steuerung
 
@@ -189,6 +190,10 @@ npm run cap:android   # öffnet das Projekt in Android Studio, dort bauen und si
 npm run cap:ios       # öffnet Xcode (nur auf einem Mac)
 ```
 
+### GitHub-Wiki
+
+Der Wiki-Reiter wird aus dem Ordner `wiki/` gefüllt: Bei jedem Push auf `main` wandelt die CI die Seiten um (`npm run wiki:github`, Ausgabe in `.ghwiki/`) und lädt sie hoch. Einmalig von Hand: *Settings → General → Features → Wikis* einschalten, im Reiter *Wiki* die erste Seite anlegen (Inhalt egal, wird überschrieben) und danach den CI-Lauf auf `main` neu starten.
+
 ### Trailer und Galerie
 
 ```bash
@@ -219,5 +224,5 @@ Jede Datei in `media/` muss unter 50 MB bleiben (Grenze von GitHub).
 - [docs/DESIGN.md](docs/DESIGN.md): alle Werte, aus dem Code erzeugt
 - [docs/BALANCE.md](docs/BALANCE.md): Ergebnis der Balance-Simulation mit Zielen
 - [docs/ART_SPEC.md](docs/ART_SPEC.md): Grafikstil, Palette, Byte, neue Modelle
-- [wiki/](wiki/README.md): Spieler-Wiki auf Deutsch und Englisch
+- [Wiki](https://github.com/BanioX/project-byte-ninja/wiki): Spieler-Wiki auf Deutsch und Englisch (Quelle: [`wiki/`](wiki/README.md), erzeugt mit `npm run wiki`, die CI überträgt es bei jedem Push auf `main` in den Wiki-Reiter)
 - [CLAUDE.md](CLAUDE.md): Regeln für die Arbeit am Code

@@ -53,3 +53,30 @@ jobs:
             release/*.tar.gz
             release/*.exe
             release/*.zip
+
+  # Wiki-Reiter auf GitHub aus wiki/ füllen (nur auf main). Voraussetzung einmalig von Hand:
+  # Settings → Features → Wikis einschalten und im Reiter Wiki die erste Seite anlegen (Inhalt egal, wird überschrieben).
+  wiki:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/gh-wiki.mjs .ghwiki
+      - name: Wiki hochladen
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          if ! git clone -q "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki-repo; then
+            echo "::warning::Wiki-Reiter noch nicht eingerichtet: Settings → Features → Wikis einschalten und die erste Seite anlegen."
+            exit 0
+          fi
+          find wiki-repo -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r .ghwiki/. wiki-repo/
+          cd wiki-repo
+          git add -A
+          if git diff --cached --quiet; then echo "Wiki unverändert"; exit 0; fi
+          git -c user.name="Byte-Ninja-CI" -c user.email="noreply@github.com" commit -q -m "Wiki aus ${GITHUB_SHA::7}"
+          git push -q

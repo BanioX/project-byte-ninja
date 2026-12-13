@@ -33,6 +33,7 @@
     "deploy": "npm run build && node scripts/cf-embed.mjs && cd .cf && npx -y wrangler@4 deploy",
     "trailer": "node scripts/trailer/make.mjs",
     "shots": "node scripts/shots.mjs",
+    "wiki:github": "node scripts/gh-wiki.mjs",
     "brand": "tsx scripts/brand.ts"
   },
   "dependencies": {
