@@ -123,6 +123,8 @@ test('Handy hochkant: Touch-Steuerung erscheint im Einsatz', async ({ browser })
   await page.waitForFunction(() => !!(window as unknown as BN).bn?.world?.player, null, { timeout: 30_000 });
   await expect(page.locator('.touch')).toBeVisible();
   await expect(page.locator('.touch .tpad')).toBeVisible();
+  // eigene Taste zum Benutzen (Terminals, Türen, Geiseln): ohne sie wären Schleich-Einsätze auf dem Handy nicht lösbar
+  await expect(page.locator('.touch .tbtn.int')).toBeVisible();
   expect(errs).toEqual([]);
   await ctx.close();
 });

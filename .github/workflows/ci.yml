@@ -31,3 +31,25 @@ jobs:
           path: |
             dist
             !dist/**/*.map
+
+  # Desktop-Versionen für Linux und Windows (unsigniert), als Download am CI-Lauf
+  desktop:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:linux
+      - run: npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop
+          path: |
+            release/*.AppImage
+            release/*.tar.gz
+            release/*.exe
+            release/*.zip

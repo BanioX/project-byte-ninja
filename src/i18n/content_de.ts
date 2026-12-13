@@ -270,5 +270,5 @@ export const contentDe: Record<string, string> = {
   'hint.gadget': '{g}: Gadget einsetzen',
   'hint.gadget.touch': '◈: Gadget einsetzen',
   'hint.tactic': '{t}: Taktik-Modus (Zeit fast still, bis zu 3 Aktionen planen) · {i}: hacken',
-  'hint.tactic.touch': '⏸: Taktik-Modus (Zeit fast still, bis zu 3 Aktionen planen) · ⚡ am Terminal: hacken',
+  'hint.tactic.touch': '⏸: Taktik-Modus (Zeit fast still, bis zu 3 Aktionen planen) · ◎ an Terminal, Tür oder Geisel: benutzen',
 };

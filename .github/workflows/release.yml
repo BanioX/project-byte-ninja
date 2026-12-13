@@ -1,0 +1,28 @@
+# Veröffentlicht eine Version: git tag v1.0.0 && git push origin v1.0.0
+# Baut Linux und Windows und hängt die Dateien an ein GitHub-Release mit diesem Namen.
+name: release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck && npm test
+      - run: npm run dist:linux
+      - run: npx electron-builder --win --publish never
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "Byte-Ninja $GITHUB_REF_NAME" --notes "Desktop-Versionen für Linux und Windows. Im Browser: https://byte-ninja.hyseni-alban.workers.dev" release/*.AppImage release/*.tar.gz release/*.exe release/*.zip

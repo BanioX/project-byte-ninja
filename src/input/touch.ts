@@ -90,6 +90,7 @@ class TouchState {
     btn('swap', '⇄', 'swp');
     btn('ult', '★', 'ult');
     btn('tactic', '⏸', 'tac');
+    btn('interact', '◎', 'int');
     btn('pause', 'II', 'pau');
     this.apply();
   }

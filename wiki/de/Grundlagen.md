@@ -61,7 +61,7 @@ Auf dem Handy:
 - 1 / 2: Fähigkeiten der Klinge · ★: Ultimative, wenn voll
 - ⇄: Katana wechseln – auch mitten in der Kombo
 - ◈: Gadget einsetzen
-- ⏸: Taktik-Modus (Zeit fast still, bis zu 3 Aktionen planen) · ⚡ am Terminal: hacken
+- ⏸: Taktik-Modus (Zeit fast still, bis zu 3 Aktionen planen) · ◎ an Terminal, Tür oder Geisel: benutzen
 
 ## Kämpfen
 

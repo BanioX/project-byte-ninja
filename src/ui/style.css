@@ -115,6 +115,7 @@ body.noscan #fx-scan { display: none; }
 .touch .ult { right: calc(100px * var(--ts)); bottom: calc(132px * var(--ts)); width: calc(48px * var(--ts)); height: calc(48px * var(--ts)); color: var(--graph3); }
 .touch .ult.ready { color: var(--yellow); border-color: var(--yellow); box-shadow: 0 0 16px var(--yellow); }
 .touch .tac { right: calc(14px * var(--ts)); bottom: calc(170px * var(--ts)); width: calc(44px * var(--ts)); height: calc(44px * var(--ts)); }
+.touch .int { right: calc(162px * var(--ts)); bottom: calc(140px * var(--ts)); width: calc(44px * var(--ts)); height: calc(44px * var(--ts)); font-size: calc(22px * var(--ts)); }
 .touch .pau { position: fixed; right: calc(10px + var(--sar)); top: calc(10px + var(--sat)); width: 40px; height: 40px; font-size: 14px; }
 .h-hint { position: absolute; left: 50%; bottom: calc(64px + var(--sab)); transform: translate(-50%, 8px); max-width: min(720px, 86vw); padding: 7px 16px; background: rgba(5,6,12,.78); border: 1px solid rgba(63,240,255,.35); border-left: 3px solid var(--yellow); color: var(--white); font-size: 13px; text-align: center; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; }
 .h-hint.on { opacity: 1; transform: translate(-50%, 0); }

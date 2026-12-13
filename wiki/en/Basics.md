@@ -61,7 +61,7 @@ On touch screens:
 - 1 / 2: blade skills · ★: ultimate when full
 - ⇄: swap katana – even mid-combo
 - ◈: use gadget
-- ⏸: tactic mode (time almost stops, plan up to 3 actions) · ⚡ at a terminal: hack
+- ⏸: tactic mode (time almost stops, plan up to 3 actions) · ◎ at a terminal, door or hostage: use
 
 ## Fighting
 
